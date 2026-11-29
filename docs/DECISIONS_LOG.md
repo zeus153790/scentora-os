@@ -28,6 +28,12 @@ Status: APPROVED means explicitly accepted by Owner; PROPOSED means recommendati
 | D-018 | Domain | Preserve www.nexamint.tech; Scentora app uses scentora.nexamint.tech |
 | D-019 | History | Posted inventory/financial records immutable; corrections via reversals |
 | D-020 | Precision | Exact decimal-safe values for money, FX and ml; no floating-point source of truth |
+| D-021 | Catalogue | Initial decant sizes exactly 2ML, 5ML, 10ML and 30ML; more sizes require Owner decision |
+| D-022 | Merchandising | UAE, Designer, Niche and Ultra-niche are editable Scentora market segments, not universal technical categories |
+| D-023 | Packaging | Same fragrance/size may have multiple packaging SKUs with separate costs and MMK prices |
+| D-024 | Bundles | Discovery bundles combine component SKUs; component stock and COGS remain traceable |
+| D-025 | Promotions | Support configurable campaigns subject to discount approval safeguards |
+| D-026 | Assortment | UAE and Designer are initial priorities based on Owner's Myanmar-market observation; validate with sales data |
 
 ## 2. Proposed recommendations — not approved
 
@@ -59,6 +65,12 @@ Status: APPROVED means explicitly accepted by Owner; PROPOSED means recommendati
 | O-015 | Privacy | Customer data retention and deletion/anonymization |
 | O-016 | Deployment | Backup frequency, recovery point and recovery time |
 | O-017 | Purchasing | Allow direct goods receipts without purchase orders or not |
+| O-018 | Promotions | Campaign creation, approval and activation permissions; interaction with Owner/Admin discount approval |
+| O-019 | Promotions | Campaign stacking, eligibility, usage limits and per-order/customer limits |
+| O-020 | Promotions | Minimum gross/contribution margin and behavior when costs are incomplete |
+| O-021 | Bundles | Whether bundles may be pre-packed as stock or only composed from component inventory |
+| O-022 | Packaging | Actual bottle designs, size compatibility, sourcing and acceptance standards |
+| O-023 | Pricing | Initial markup/target margin by segment and packaging; no margin percentage approved |
 
 ## 4. Deferred
 Public storefront/customer accounts; loyalty; multi-branch; native apps; courier automation; automatic FX application or crypto trading; advanced accounting/general ledger; marketing automation and customer segmentation.
