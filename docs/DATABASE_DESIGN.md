@@ -58,6 +58,17 @@ Supabase Auth owns credentials and authentication identities. Application profil
 - Do not store permissions in user-editable profile metadata as the authorization source of truth.
 - Role and permission changes must be audited and take effect promptly.
 
+### FX-rate permissions and approval
+
+- **Owner and Administrator:** may enter and approve manual purchase FX rates.
+- **Manager:** may enter a proposed manual rate but may not approve their own or another user's rate; an Owner or Administrator must approve it before receipt posting.
+- **Other staff roles:** read-only access to approved rates and reference observations; no permission to enter or approve applied rates.
+- Enforce separate permission keys such as `fx_rates.view`, `fx_rates.enter`, and `fx_rates.approve`; do not rely on role names in application code.
+- A rate entered by a Manager remains pending until approved by an Owner/Administrator. Goods receipt posting must be blocked while its required FX approval is pending.
+- Record the entered rate, receipt effective date, source/evidence, entering user, approving user, timestamps, and any linked Binance P2P observation in the audit trail.
+- Prevent self-approval for Manager-entered rates. Owner/Administrator approvals and changes must also be audited.
+- Apply the same restrictions to API/server actions and database write paths; hiding UI controls is not authorization.
+
 ## 4. Catalogue and product model
 
 Separate a fragrance identity from the sellable inventory variant and from the packaging/condition of a particular unit.
