@@ -1,0 +1,59 @@
+# Scentora OS — Business Workflows
+
+**Status:** Draft baseline. OPEN items must not be guessed by implementation.
+
+## 1. Catalogue
+Create brand, fragrance and each stock-managed variant separately. Each variant has unique SKU, nominal volume, variant type, packaging and condition. Maintain MMK price history. Retail bottles, tester bottles and decant sizes are separate SKUs. Archive referenced records instead of deleting them.
+
+## 2. Purchasing and receiving
+1. Select/create supplier and create purchase order with supplier currency, lines and quoted costs.
+2. Purchase order does not affect stock.
+3. On arrival, create goods receipt; record received, accepted and rejected quantities, condition and invoice evidence.
+4. Capture manual applied FX using goods-receipt date, MMK per one foreign-currency unit.
+5. Manager-entered FX remains pending until Owner/Administrator approval.
+6. Post atomically: accepted quantities create stock lots and receipt movements; rejected quantities remain unavailable.
+7. Posted receipts are immutable; corrections use reversals.
+
+OPEN: shared freight/customs allocation, recoverable tax, supplier credits, direct receipts without purchase orders.
+
+## 3. Inventory and bottle allocation
+Stock on hand derives from posted movements. Reservations remain physically on hand but unavailable for another order. Quarantined, rejected and damaged stock is unavailable. A physical bottle allocated as a decant source cannot also be available for full-bottle sale. Track initial usable ml, remaining ml, consumption and wastage. Remaining ml cannot become negative.
+
+## 4. Decant production
+1. Start draft batch and select eligible decant-source bottle.
+2. Verify sufficient remaining ml and packaging stock.
+3. Select output SKU(s).
+4. Record actual liquid dispensed, accepted/rejected units and wastage.
+5. Review cost allocation.
+6. Complete atomically: consume liquid and packaging, record wastage, create finished stock for accepted units only.
+7. Completed batches are immutable; corrections use reversal/rework.
+
+OPEN: fill tolerance, normal/abnormal wastage, rounding, labor/overhead inclusion and multi-source batches. Until decided, capture measurements and prevent automatic approval of out-of-policy batches.
+
+## 5. Sales and orders
+Channels include POS/walk-in, Facebook, Messenger, TikTok, Telegram and configurable sources.
+
+Suggested lifecycle: Draft/Inquiry → Confirmed → Reserved → Preparing → Dispatched/Ready for pickup → Delivered/Collected → Completed. Cancellation is a separate allowed transition.
+
+Create order lines with description, SKU, unit-price and discount snapshots. Check availability and reserve stock at the approved transition. Every discretionary discount requires Owner/Administrator approval before commitment. Record payment state separately from fulfillment. Post stock consumption and sale/COGS at the approved completion point. Cancellation releases reservations.
+
+OPEN: reservation expiry, deposit requirement and exact sale-posting event for COD.
+
+## 6. Payments and COD
+Record amount, currency, method, reference, received timestamp, actor and order allocation. Support partial payments and deposits. An order is not fully paid until allocations cover the amount due. COD remains due until collection/remittance is recorded; delivery status alone is not payment. Never store card credentials or wallet secrets.
+
+OPEN: exact payment-method list, deposit rules, COD settlement and courier-fee treatment.
+
+## 7. Refunds and returns
+Create request referencing original order/payment, amount and reason. Owner/Administrator must approve every refund regardless of amount. Validate remaining refundable balance before posting. Inspect returned goods separately; restock only after inspection approval, otherwise quarantine or write off. Link refund, return inspection and stock movement without conflating them.
+
+## 8. Stock counts and adjustments
+Create count session and expected-quantity snapshot. Record counted quantities and evidence. Variance is a proposed adjustment, not an overwrite. Inventory Staff submit requests. Manager may approve only within an Owner-configured threshold and when independent from request/count preparation. Above threshold requires Owner/Administrator. Until threshold and basis are configured, all adjustments require Owner/Administrator. Posting creates immutable movements.
+
+## 9. Expenses and reports
+Expense drafts record category, amount, currency, date and evidence. Posting requires approved expense policy. Reports distinguish gross/net sales, discounts, refunds, COGS, gross profit, operating expenses, delivery costs/subsidies and payment fees. Never label gross profit as net profit.
+
+OPEN: expense approval limits and posting delegation.
+
+## 10. Exception rules
+Retries must not duplicate receipts, sales, payments or batches. Concurrent reservations must not oversell. Posted records are not destructively edited. Missing FX approval blocks receipt posting. Missing cost inputs are incomplete, never fabricated.
