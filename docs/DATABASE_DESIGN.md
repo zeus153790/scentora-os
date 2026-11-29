@@ -95,7 +95,7 @@ For decant SKUs, `volume_ml` represents the nominal sale volume. Actual fill tol
 | `purchase_orders` | id, supplier_id, order_number, status, transaction_currency, ordered_at, expected_at, created_by, notes | Planned purchases |
 | `purchase_order_lines` | id, purchase_order_id, variant_id, ordered_qty, unit_cost, line_discount, tax_amount, notes | Items and agreed cost |
 | `goods_receipts` | id, purchase_order_id, receipt_number, status, received_at, received_by, notes | Physical receipt event |
-| `goods_receipt_lines` | id, goods_receipt_id, purchase_order_line_id, variant_id, received_qty, accepted_qty, rejected_qty, unit_cost_original, fx_rate_to_mmk_snapshot, unit_cost_mmk, condition, notes | Actual received quantity and inspection outcome |
+| `goods_receipt_lines` | id, goods_receipt_id, purchase_order_line_id, variant_id, received_qty, accepted_qty, rejected_qty, unit_cost_original, fx_rate_to_mmk_snapshot, fx_rate_snapshot_id (optional), unit_cost_mmk, condition, notes | Actual received quantity and inspection outcome |
 | `supplier_documents` | id, supplier_id, purchase_order_id (optional), storage_path, document_type, uploaded_by | Invoices and provenance/supporting documents |
 
 ### Rules
@@ -160,7 +160,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 | `decant_batch_inputs` | id, batch_id, input_type, source_lot_id (optional), variant_id, quantity, unit_of_measure, unit_cost_snapshot | Liquid and packaging inputs consumed |
 | `decant_batch_outputs` | id, batch_id, output_variant_id, produced_qty, accepted_qty, rejected_qty, lot_id | Finished decant stock produced |
 | `decant_batch_wastage` | id, batch_id, wastage_type, quantity_ml, reason | Measured liquid loss/wastage |
-| `decant_cost_components` | id, batch_id, component_type, amount_original, transaction_currency, fx_rate_to_mmk_snapshot, amount_mmk, source_reference | Liquid, atomizer, label, packaging, labor/other approved cost components |
+| `decant_cost_components` | id, batch_id, component_type, amount_original, transaction_currency, fx_rate_to_mmk_snapshot, fx_rate_snapshot_id (optional), amount_mmk, source_reference | Liquid, atomizer, label, packaging, labor/other approved cost components |
 
 ### Rules
 
@@ -207,7 +207,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 
 | Table | Important fields | Purpose |
 |---|---|---|
-| `payments` | id, order_id, payment_method, payment_reference, amount_original, transaction_currency, fx_rate_to_mmk_snapshot, amount_mmk, status, received_at, recorded_by | One or more payments per order; supports deposits and split payments |
+| `payments` | id, order_id, payment_method, payment_reference, amount_original, transaction_currency, fx_rate_to_mmk_snapshot, fx_rate_snapshot_id (optional), amount_mmk, status, received_at, recorded_by | One or more payments per order; supports deposits and split payments |
 | `payment_allocations` | id, payment_id, order_id, allocated_amount | Allocates received money to an order balance |
 | `refunds` | id, order_id, payment_id (optional), amount, currency, reason, status, requested_by, approved_by, posted_at | Refund request and posting |
 | `fulfillments` | id, order_id, fulfillment_number, method, status, recipient_snapshot, address_snapshot, tracking_reference, prepared_by, dispatched_at, delivered_at | Delivery/pickup lifecycle |
@@ -246,13 +246,34 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 
 ## 11. Currency and foreign-exchange model
 
+### Approved v1 policy
+
 - Base and reporting currency: **MMK**. Customer-facing sales/POS are MMK for v1.
-- Supplier purchases may use supported foreign currencies. Each document retains original amount and ISO currency code.
-- Where MMK valuation is needed, store the FX rate as MMK per one unit of foreign currency, its effective date, source/type, entered/approved by, capture timestamp, and resulting MMK amount.
-- FX snapshots on posted documents and stock lots are immutable. Never recalculate historic stock, COGS, or expenses using a current rate.
-- Stock lots and decant batches are costed in MMK. Preserve original currency evidence for reconciliation.
-- Later supplier settlement FX gain/loss is recorded separately from inventory cost.
-- MMK transactions use an FX rate of 1. Use NUMERIC for rates and monetary amounts, retaining precision until the documented rounding boundary.
+- Supported supplier purchase currencies: **USD, THB, SGD, CNY, EUR** (ISO 4217 codes).
+- Purchase-costing FX method: **manual entry is authoritative**. A permitted staff member enters the applied rate; approval requirements are controlled by permissions and business rules.
+- Purchase-costing FX effective date: **goods receipt date**.
+- Define the rate direction as **MMK per 1 unit of foreign currency**.
+- Preserve original invoice amount/currency, applied rate, effective date, source/evidence, capture timestamp, entering actor, approver where required, and resulting MMK amount.
+- Once a goods receipt is posted, its applied FX snapshot and resulting stock-lot MMK cost are immutable. Correct mistakes through a reversal/correction workflow; never silently refresh historical rates.
+- MMK-origin transactions use rate 1 and original amount equals MMK amount.
+- Later supplier settlement FX gain/loss is recorded separately from historical inventory cost.
+
+### Binance P2P reference-rate assistance
+
+- Scentora may retrieve Binance P2P public market quotes for **USDT/MMK** as an indicative reference, subject to quote availability in the target market and implementation-time verification of endpoint behavior and terms.
+- Binance P2P reference quotes are **not the accounting FX rate** and must never be silently applied to a purchase or posted receipt.
+- Display quote side (buy/sell USDT), rate, observation/fetch timestamp, and available payment-method, merchant-ad, and order-limit context. P2P ads vary by merchant, payment method, amount, and availability; a quote is not a guaranteed executable exchange rate or official bank rate.
+- A permitted user must review the reference and manually enter/confirm the applied MMK-per-invoice-currency rate. Preserve the reference separately as supporting evidence.
+- If the feed is unavailable or unsuitable, manual entry must continue to work. Permit a note or attachment as evidence.
+- Do not request/store Binance API keys for public quote retrieval. Do not implement P2P order placement or crypto trading in Scentora.
+
+### Suggested data model
+
+Add an `fx_rate_observations` table for non-authoritative references, with: `id`, `provider` (e.g. `BINANCE_P2P`), `base_currency`, `quote_currency`, `trade_side`, `rate_value` (NUMERIC), `observed_at`, `fetched_at`, `filter_context` (JSON), and `source_reference`. The Binance observation is expected to represent USDT quoted in MMK, not a direct USD fiat conversion.
+
+For the applied purchase rate, store an immutable FX snapshot on the goods-receipt line or in a normalized immutable snapshot table. Include `from_currency`, `to_currency` (MMK), `rate_value`, `effective_date` (receipt date), `source_type` (`MANUAL`), optional `reference_observation_id`, `entered_by`, `approved_by`, and `captured_at`. The applied snapshot must remain reproducible without a live provider.
+
+Use NUMERIC for rates and monetary amounts, retaining precision until the documented rounding boundary.
 
 ## 19. Loyalty (later release)
 
@@ -362,7 +383,7 @@ All critical operations must be concurrency-safe and idempotent.
 
 The logical model deliberately leaves these decisions open; resolve them in business rules/costing specs before final SQL migrations:
 
-1. Define supported supplier currencies, FX rate source/approval, and the FX effective date used for purchase costing.
+1. FX policy is approved for v1: supplier currencies USD, THB, SGD, CNY, EUR; manual applied rate; goods-receipt date. Binance P2P is optional reference evidence only, never an auto-applied accounting rate. Verify endpoint availability/terms and finalize technical integration details before implementation.
 2. Define landed-cost allocation (freight, tax, discounts, customs, fees) and FX conversion policy.
 3. Confirm FIFO policy and exact cost-layer behavior for returns and reversals.
 4. Define how a physical bottle is uniquely tracked and how remaining ml is measured/adjusted.
