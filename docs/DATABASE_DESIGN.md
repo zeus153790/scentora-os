@@ -47,12 +47,16 @@ Supabase Auth owns credentials and authentication identities. Application profil
 | `permissions` | id, unique permission_key, domain, description | Granular capabilities such as `sales.create` |
 | `user_roles` | user_id, role_id, assigned_by, assigned_at, revoked_at, expires_at | Multiple active roles per user |
 | `role_permissions` | role_id, permission_id, granted_by, granted_at | Grants permissions to roles |
+| `user_permission_overrides` | id, user_id, permission_id, effect (`ALLOW` or `DENY`), reason, created_by, created_at, expires_at, revoked_at | Per-user exception to role-derived permissions; preserves history |
 
 ### Integrity and behavior
 
 - Unique `(user_id, role_id)` assignment; retain revocation history or use assignment history records rather than silently reusing a revoked row.
 - Unique role key and permission key.
-- Combined-permission rule is approved: effective permissions are the union of permissions from all active roles and active assignments.
+- Combined RBAC model is approved: a user may have multiple active roles and may also have direct per-user permission overrides (`ALLOW` or `DENY`).
+- Resolve effective permissions in this order: start with the union of grants from all active roles; apply active, unexpired user overrides; an explicit `DENY` overrides any role grant, while an explicit `ALLOW` grants the permission unless a higher-level account/system restriction blocks access. No matching grant means denied.
+- Enforce one active override per `(user_id, permission_id)`; preserve change history through revocation/new records or a dedicated immutable change log rather than destructive replacement.
+- Direct overrides require an authorized administrator/owner, a reason, actor and timestamp; protect owner-only capabilities and prevent self-escalation.
 - Deny by default if authentication or permission resolution fails.
 - Protect Owner role assignment and owner-only actions from self-escalation.
 - Do not store permissions in user-editable profile metadata as the authorization source of truth.
@@ -328,7 +332,7 @@ Earn/redeem rules, refunds, expiry, and exclusions must be specified in business
 - One decant batch has multiple inputs, outputs, wastage records, and cost components.
 - One customer has many orders and addresses.
 - One order has many lines, reservations/allocations, payments, refunds, and fulfillments.
-- One user has many role assignments; one role has many permission grants.
+- One user has many role assignments and permission overrides; one role has many permission grants.
 - One user may perform many audit events.
 
 ## 14. Indexing and integrity requirements
@@ -341,7 +345,7 @@ At minimum, plan indexes for:
 - Reservation by variant/location/status/expiry.
 - Supplier purchase orders and goods receipt references.
 - Audit actor/date/entity.
-- User-role assignments and role-permission lookups.
+- User-role assignments, role-permission lookups, and active user-permission overrides.
 
 Use check constraints to enforce positive quantities where appropriate, nonnegative monetary values where appropriate, valid date ranges, and valid state combinations. Signed inventory deltas are allowed in the ledger; the movement type and posting logic determine their meaning.
 
