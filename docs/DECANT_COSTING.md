@@ -31,6 +31,14 @@ Myanmar FX rates can move frequently, so Scentora may provide a Binance P2P refe
 - A permitted user must review the reference and manually enter/confirm the actual MMK-per-invoice-currency rate used for costing. The applied rate remains MANUAL; optionally link the supporting quote observation.
 - Never automatically copy a live P2P quote into a goods receipt, and never change an already-posted rate when the market moves.
 - If the reference feed is unavailable or unsuitable, manual rate entry must continue to work. Allow a note or source attachment as evidence.
+
+### Staff permissions
+
+- Owner and Administrator can enter and approve applied purchase FX rates.
+- Manager can enter a proposed rate, but cannot approve it; an Owner or Administrator must approve it before the receipt can be posted.
+- All other staff can view approved rates and reference observations only.
+- Keep rate entry and approval as separate permissions and audit the entering user, approving user, rate, receipt date, evidence, and timestamps.
+- A receipt with a pending required approval cannot be posted.
 - Do not collect Binance credentials or implement crypto/P2P order placement for this feature.
 
 Binance currently describes public P2P quote/ad-list queries in its P2P Skills Hub, but this does not guarantee a stable, generally supported integration contract. Verify endpoint availability for MMK, terms, rate limits, and payload behavior before implementing the optional reference feed.
