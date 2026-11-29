@@ -477,3 +477,18 @@ Potential tables:
 - `loyalty_transactions`
 
 Earn/redeem rules, refunds, expiry, and exclusions must be specified in business rules before activation.
+
+
+---
+
+## Merchandising, packaging, bundle and promotion data model
+
+- Add an editable fragrance merchandising segment reference with initial values UAE, DESIGNER, NICHE and ULTRA_NICHE. Keep it separate from origin, concentration, scent family and gender target; audit changes.
+- Enforce decant variant volumes of 2, 5, 10 and 30 ml for launch. Other bottle capacities are not restricted.
+- Model packaging supplies independently. A sellable decant variant identifies fragrance, nominal volume and packaging configuration; different packaging for the same fragrance/volume means distinct SKUs.
+- Link each decant variant to packaging recipe/BOM component lines. Record actual packaging SKU and quantity consumed per production batch. Preserve liquid and packaging cost components separately.
+- Add conceptual bundles and bundle_components entities. Components reference active sellable SKUs and quantities. Reserve all components atomically; consume from each component's stock lots and retain component-level COGS; cancellation releases all component reservations. Snapshot composition and price on order/sale.
+- Do not treat a virtual bundle as one stock item. Pre-packed bundle inventory remains disabled pending O-021.
+- Add conceptual promotions, eligibility, redemption and applied-promotion snapshot entities. Record status, schedule, eligible products/segments, mechanics, limits, actor/approver and audit timestamps.
+- Until O-018 through O-020 are approved, promotions are draft/preview only; activation/redemption disabled server-side. Campaigns cannot bypass Owner/Admin approval for discretionary discounts. Preserve original price, discount, final price and campaign reference.
+- Preserve sale-time segment, size, packaging, bundle composition and campaign snapshots for authorized reporting; Accountant remains restricted.
