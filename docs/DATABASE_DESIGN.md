@@ -73,6 +73,70 @@ Supabase Auth owns credentials and authentication identities. Application profil
 - Prevent self-approval for Manager-entered rates. Owner/Administrator approvals and changes must also be audited.
 - Apply the same restrictions to API/server actions and database write paths; hiding UI controls is not authorization.
 
+## 4. Approved v1 role and permission policy
+
+The following role structure and owner decisions are approved for v1. Permission keys, not role-name checks, are the enforcement mechanism. Roles are additive under the combined RBAC model; explicit per-user DENY overrides role grants. Sensitive owner-only actions must not be granted through ordinary role assignment or direct user overrides by non-owners.
+
+### Roles
+
+- **Owner:** business owner; full business and security authority, including owner-only approvals and access to all reports and records.
+- **Administrator:** trusted system administrator; broad operational access and the owner-approved administrative actions listed below. Cannot transfer ownership, remove the last Owner, or grant themselves Owner-only authority.
+- **Manager:** day-to-day operational oversight; may approve eligible stock adjustments within the configured threshold, but cannot approve discounts, refunds, or FX rates.
+- **Sales Staff:** POS and order processing with no discount approval authority.
+- **Inventory Staff:** receiving, counts, decant production, and stock-adjustment requests; cannot approve their own adjustments.
+- **Accountant:** restricted bookkeeping and reconciliation access only, as defined below. No broad commercial or customer-data access.
+- **Fulfillment Staff:** optional future role; do not seed or assign it unless fulfillment is separated into a dedicated job.
+
+### Approved approval rules
+
+| Action | Sales Staff | Manager | Administrator | Owner |
+|---|---|---|---|---|
+| Apply/approve a discretionary sales discount | No approval; submit request | No approval | May approve | May approve |
+| Approve/post a refund | No | No | May approve | May approve |
+| Enter proposed manual purchase FX rate | No | Yes; proposal only | Yes | Yes |
+| Approve applied purchase FX rate | No | No | Yes | Yes |
+| Approve stock adjustment within configured threshold | No | Yes, if not requester/counter and policy permits | Yes | Yes |
+| Approve stock adjustment above threshold | No | No | Yes | Yes |
+
+- **Discounts:** discretionary discounts require an explicit approval by Owner or Administrator before they are committed to the order/sale. No percentage or amount allowance is delegated to Sales Staff or Manager in v1. Any automatically configured promotion must be separately defined and audited; it must not be used to bypass the approval workflow.
+- **Refunds:** every refund requires Owner or Administrator approval, regardless of amount. Manager and other staff may submit a refund request and view only the information required to process their task; they cannot approve or post it.
+- **Stock adjustments:** Inventory Staff may submit a reasoned adjustment request with count evidence. Manager may approve only adjustments within an Owner-configured threshold and must not approve an adjustment they requested, counted, or materially prepared. Owner or Administrator approval is required above the threshold. Until the threshold and its measurement basis are configured by the Owner, Manager approval is disabled and all adjustments require Owner/Administrator approval. Thresholds must support a defined quantity/value basis and applicable variance scope; do not invent a default monetary or quantity limit.
+- **FX:** retain the approved FX rule: Owner/Administrator may enter and approve; Manager may enter proposals only; all other staff are view-only. A pending required FX approval blocks goods receipt posting.
+
+### Accountant — restricted financial access
+
+The Accountant role is intentionally narrower than general finance access. Grant only the permissions needed for bookkeeping, payment reconciliation, expense recording, and routine financial close.
+
+**Allowed, when assigned to the task:**
+- View and record payment transactions, payment references, settlement status, and reconciliation notes.
+- Create and maintain expense drafts, attach receipts, categorize expenses, and view posted expense records.
+- View cash-session totals and reconciliation differences if cash sessions are enabled.
+- View limited accounting summaries such as daily/period totals by payment method, expense category totals, and aggregate revenue/expense/COGS figures needed for bookkeeping.
+- Export only approved accounting-specific reports that exclude customer identifiers and detailed commercial breakdowns.
+
+**Denied by default:**
+- Customer names, phone numbers, addresses, conversations, customer lists, and customer-level purchase histories.
+- Detailed order-line/customer linkage, individual customer spending, and customer segmentation.
+- Product/SKU-level sales rankings, sales velocity, demand trends, campaign/channel performance, and other commercially sensitive sales analytics.
+- Product pricing strategy, discount configuration/approval, promotion setup, and price-history administration.
+- Supplier contact directory, negotiated supplier terms, supplier-specific price history, purchase strategy, and detailed procurement analytics. Access to a particular invoice/document must be explicitly granted only when needed for a bookkeeping task.
+- Detailed inventory quantities by SKU/location, stock movement history, decant-source allocation, and operational stock reports, except narrowly scoped references needed to reconcile an authorized accounting transaction.
+- Detailed product-level unit costs, margins, contribution analysis, and profitability dashboards. Accountant may see aggregate COGS totals required for accounting, but not the underlying SKU-level commercial analysis unless the Owner explicitly changes policy.
+- Staff permissions, role management, security settings, audit-log administration, and user account administration.
+- Approval/posting of refunds, discretionary discounts, FX rates, stock adjustments, goods receipts, or decant/inventory movements.
+- Bulk export or unrestricted download of customer, order, supplier, product-performance, or inventory data.
+
+**Data-minimization controls:**
+- Provide purpose-specific screens and server-side field filtering; do not fetch restricted fields and merely hide them in the UI.
+- Use aggregated accounting views where possible. Mask or omit customer and supplier identifiers in accounting views by default.
+- Restrict export permissions separately from view permissions. Log every permitted export with actor, report type, filters, timestamp, and row count.
+- Do not grant broad database, SQL-console, storage-bucket, or audit-log access to the Accountant role.
+- Any temporary exception must be Owner-authorized, reasoned, time-limited, audited, and revoked when the task ends. Direct DENY restrictions remain effective unless changed by the Owner through the governed policy process.
+
+### Launch configuration
+
+At launch, the Owner may perform all business tasks using the Owner account. Do not create dummy staff accounts or weaken the role policy for convenience. When staff are hired, create individual accounts and assign the minimum role(s) needed. Test each role and its denied data paths before enabling access.
+
 ## 4. Catalogue and product model
 
 Separate a fragrance identity from the sellable inventory variant and from the packaging/condition of a particular unit.
@@ -290,7 +354,7 @@ For the applied purchase rate, store an immutable FX snapshot on the goods-recei
 
 Use NUMERIC for rates and monetary amounts, retaining precision until the documented rounding boundary.
 
-## 19. Loyalty (later release)
+## 20. Loyalty (later release)
 
 Loyalty is not required for the initial MVP. When implemented, use a configurable loyalty program and an immutable points ledger rather than storing only a mutable balance.
 
@@ -394,11 +458,11 @@ All critical operations must be concurrency-safe and idempotent.
 - Multi-currency analytics and advanced financial reporting.
 - Multi-branch stock transfers and consolidation (future scope only).
 
-## 18. Open decisions required before production migrations
+## 19. Open decisions required before production migrations
 
 The logical model deliberately leaves these decisions open; resolve them in business rules/costing specs before final SQL migrations:
 
-1. FX policy is approved for v1: supplier currencies USD, THB, SGD, CNY, EUR; manual applied rate; goods-receipt date. Binance P2P is optional reference evidence only, never an auto-applied accounting rate. Verify endpoint availability/terms and finalize technical integration details before implementation.
+1. FX permissions and v1 policy are resolved: Owner/Administrator enter and approve; Manager proposes only; others view approved rates/reference observations. Manual applied rate uses goods-receipt date. Binance P2P is optional reference evidence only, never an auto-applied accounting rate; verify endpoint availability/terms before implementation.
 2. Define landed-cost allocation (freight, tax, discounts, customs, fees) and FX conversion policy.
 3. Confirm FIFO policy and exact cost-layer behavior for returns and reversals.
 4. Define how a physical bottle is uniquely tracked and how remaining ml is measured/adjusted.
@@ -406,7 +470,7 @@ The logical model deliberately leaves these decisions open; resolve them in busi
 6. Define whether one production batch can use multiple source bottles (initial design assumes one primary source bottle; multi-source can be modeled with multiple inputs if required).
 7. Define reservation expiry and cancellation policy.
 8. Define payment method list, COD settlement, deposits, and refund limits.
-9. Define approval thresholds and separation-of-duties rules.
+9. Stock-adjustment threshold amount/basis and any future separation-of-duties exceptions must be configured by the Owner; discount and refund approval authority is resolved as Owner/Administrator only.
 10. Confirm customer data retention and privacy requirements.
 11. Finalize exact RLS policies and Drizzle connection model before exposing any database tables to the application.
 12. Confirm whether cash drawer sessions are needed in the first POS release.
