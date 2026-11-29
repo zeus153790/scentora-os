@@ -1,15 +1,36 @@
 # Scentora OS — Codex Implementation Guide
 
+## First: understand the project and the Owner
+
+Before planning work in a new Codex session, read:
+1. `docs/FOUNDER_CONTEXT.md`
+2. `docs/PROJECT_HISTORY.md`
+3. `docs/README.md`
+4. The relevant product, workflow, decision and technical specification documents.
+
+The Founder Context explains roles and collaboration expectations. Project History explains the business journey. Neither document overrides an approved business decision.
+
 ## Authority
+
 Implement approved specifications. Do not invent business policy, approval limits, accounting treatment or scope. The Owner decides; Codex implements and tests.
 
-## Source of truth
-If documents conflict, stop and report the conflict. Use this order: latest explicit Owner decision in DECISIONS_LOG.md; product requirements and business workflows; database, costing and security specs; this guide and implementation plan; existing code only if it does not conflict. Never silently resolve conflicts.
+If documents conflict, stop and report the conflict. Use this order:
+1. Latest explicit Owner decision or approval.
+2. `DECISIONS_LOG.md`.
+3. Product requirements and business workflows.
+4. Database, costing and security specifications.
+5. This guide and implementation plan.
+6. Founder context and project history.
+7. Codex assumptions (never authoritative).
+
+Never silently resolve conflicts or treat an example, recommendation or assumption as approval.
 
 ## Before each task
+
 Read relevant docs and current code. State scope, expected files, assumptions and unresolved decisions. If missing information affects money, stock, security, permissions or irreversible data, stop and ask. Prefer a small tested vertical slice.
 
 ## Implementation rules
+
 - Use Next.js, TypeScript, Supabase PostgreSQL/Auth/Storage, Drizzle, Zod, Tailwind and shadcn/ui.
 - Use a modular monolith; business rules belong in server-side domain services.
 - Use reviewed Drizzle migrations; no undocumented manual schema changes.
@@ -23,19 +44,20 @@ Read relevant docs and current code. State scope, expected files, assumptions an
 - Build responsive desktop/mobile screens with loading, empty, validation and error states.
 
 ## Security and business rules
+
 Do not run migrations against production. Use development credentials/data. Do not assume direct Drizzle connections inherit Supabase Auth RLS context. Follow the approved server authorization boundary. Do not weaken Owner/Admin discount/refund approvals or FX approval. Manager stock-adjustment approval stays disabled until threshold and basis are configured. Accountant access must not expose restricted customer, supplier, inventory or SKU-level commercial data.
 
 ## Tests and reporting
+
 Run formatting, lint, typecheck and relevant tests. Add unit tests for business rules, integration tests for constraints/transactions, authorization tests for allowed and denied paths, and retry/concurrency tests for critical writes. Report exact commands and outcomes. Never claim tests passed if not run.
 
 ## Git discipline and definition of done
+
 Use task-specific branches unless directed otherwise. Keep commits focused. Do not force-push shared history. Do not commit secrets, customer data or build artifacts. Do not change approved specs without Owner approval. A task is complete only when it matches scope, tests pass, security/failure cases are addressed, migrations are reproducible, deviations are documented and the Owner can review the diff.
 
 ## Stop conditions
+
 Ask before inventing a financial rule or threshold, weakening security, changing posted records destructively, modifying production data/DNS, adding paid services/external integrations or materially expanding v1.
-
-
----
 
 ## Codex rules for packaging, bundles and promotions
 
