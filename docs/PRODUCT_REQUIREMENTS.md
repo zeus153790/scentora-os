@@ -59,3 +59,22 @@ Defer public storefront, customer accounts, loyalty, multi-branch, native apps, 
 
 ## Related documents
 See BUSINESS_WORKFLOWS.md, DATABASE_DESIGN.md, DECANT_COSTING.md, SECURITY_ARCHITECTURE.md, CODEX_GUIDE.md, IMPLEMENTATION_PLAN.md and DECISIONS_LOG.md.
+
+
+---
+
+## Owner-confirmed launch catalogue and commercial requirements
+
+- Launch decant sizes are exactly **2ML, 5ML, 10ML and 30ML**; other decant sizes require a later Owner decision.
+- Scentora merchandising segments are **UAE, Designer, Niche and Ultra-niche**. This is an editable internal business classification, not a universal technical taxonomy or quality ranking; keep it separate from origin, concentration, scent family and gender target.
+- Owner's observation is that UAE and Designer may be the initial volume segments in Myanmar. Treat as a hypothesis to validate with actual sales, not a forecast.
+- The same fragrance and size may have multiple packaging choices (e.g. basic plastic and luxury glass). Each choice is a distinct sellable SKU/variant with its own MMK price, packaging supply consumption and immutable packaging cost snapshot. Configure actual sourced designs and size compatibility; do not invent them.
+- Discovery bundles may combine multiple fragrances and component decant SKUs. A five-fragrance 2ML set is an example, not a fixed composition.
+- Support configurable flash/seasonal campaigns, bundle offers and gifts-with-purchase. Campaign schedules, eligibility, mechanics, limits and audit history are required.
+- Campaign approval/activation, stacking, usage limits and minimum margin remain OPEN. Campaigns must not bypass Owner/Administrator approval for discretionary discounts or silently create negative-margin sales.
+
+- Discovery bundles are composite offers with explicit component SKU/size/quantity lines. Reserve and deduct all components atomically, retain component-level COGS and prevent duplicate deductions.
+- Promotions preserve original price, discount, final price, campaign reference and actor/approval snapshots. Preview revenue, estimated COGS and gross profit; flag incomplete cost data.
+- Until O-018 through O-020 are approved, promotions are draft/preview only; activation and automatic discount application are disabled.
+- Report by segment, fragrance, size, packaging, bundle and campaign subject to role permissions.
+- UAE and Designer are initial assortment priorities; Niche may be selective; Ultra-niche need not have launch stock.
