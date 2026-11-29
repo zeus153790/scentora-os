@@ -1,6 +1,6 @@
 # Scentora OS — Decant Costing Specification
 
-**Status:** Initial policy baseline  
+**Status:** Initial policy baseline; FX permissions approved, costing decisions remain open  
 **Base/reporting currency:** MMK  
 **Scope:** Supplier acquisition cost, inventory valuation, decant production cost, and gross margin.
 
@@ -206,7 +206,7 @@ Use PostgreSQL NUMERIC for money, FX rates, ml, and cost-per-ml. Never use float
 ## 11. Decisions required before production costing
 
 1. Approved for v1: supplier currencies USD, THB, SGD, CNY, EUR; manual applied rate; goods-receipt effective date; rate direction MMK per one foreign-currency unit.
-2. Confirm which staff roles may enter and approve manual FX rates and any approval threshold before production migrations.
+2. **Resolved for v1:** Owner and Administrator may enter and approve; Manager may enter proposed rates but cannot approve; other staff are view-only. A Manager-entered rate requires Owner/Administrator approval before receipt posting.
 3. Verify whether Binance P2P exposes a usable USDT/MMK quote in the target market and confirm endpoint stability, terms, and filters before implementing the optional reference feed. The feed must remain non-authoritative.
 4. Landed-cost allocation basis for shared freight, customs, and fees.
 5. Treatment of recoverable taxes and supplier credits.
