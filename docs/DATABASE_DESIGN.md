@@ -12,7 +12,7 @@ This document defines the logical data model and integrity rules. It is not yet 
 1. PostgreSQL is the single source of truth.
 2. Use UUID primary keys for business entities; use stable unique text keys for permission codes, SKU, and other human-facing identifiers.
 3. Use `NUMERIC` for money, millilitres, percentages, and other quantities requiring exact decimal arithmetic. Never use binary floating-point for money or stock.
-4. Store currency explicitly on monetary records. Default business currency is expected to be MMK, but confirm the currency configuration before implementation. Do not assume every future supplier invoice uses MMK.
+4. Store currency explicitly on monetary records. **MMK is the approved base/reporting currency.** Sales prices, POS totals, dashboards, and management reports use MMK. Supplier purchases may use supported foreign currencies. Preserve original transaction amounts/currency and an immutable approved FX-rate snapshot plus MMK equivalent wherever conversion is required.
 5. Store timestamps as timezone-aware values (`timestamptz`) in UTC; render them in the configured business timezone.
 6. Use foreign keys, check constraints, unique constraints, and indexes for integrity—not only application validation.
 7. Operational history is append-only where it represents a completed financial or inventory event. Correct mistakes with reversal/correction records, not destructive edits.
@@ -92,10 +92,10 @@ For decant SKUs, `volume_ml` represents the nominal sale volume. Actual fill tol
 | Table | Important fields | Purpose |
 |---|---|---|
 | `suppliers` | id, name, contact details, address, notes, is_active | Supplier directory |
-| `purchase_orders` | id, supplier_id, order_number, status, currency, ordered_at, expected_at, created_by, notes | Planned purchases |
+| `purchase_orders` | id, supplier_id, order_number, status, transaction_currency, ordered_at, expected_at, created_by, notes | Planned purchases |
 | `purchase_order_lines` | id, purchase_order_id, variant_id, ordered_qty, unit_cost, line_discount, tax_amount, notes | Items and agreed cost |
 | `goods_receipts` | id, purchase_order_id, receipt_number, status, received_at, received_by, notes | Physical receipt event |
-| `goods_receipt_lines` | id, goods_receipt_id, purchase_order_line_id, variant_id, received_qty, accepted_qty, rejected_qty, unit_cost, condition, notes | Actual received quantity and inspection outcome |
+| `goods_receipt_lines` | id, goods_receipt_id, purchase_order_line_id, variant_id, received_qty, accepted_qty, rejected_qty, unit_cost_original, fx_rate_to_mmk_snapshot, unit_cost_mmk, condition, notes | Actual received quantity and inspection outcome |
 | `supplier_documents` | id, supplier_id, purchase_order_id (optional), storage_path, document_type, uploaded_by | Invoices and provenance/supporting documents |
 
 ### Rules
@@ -103,7 +103,8 @@ For decant SKUs, `volume_ml` represents the nominal sale volume. Actual fill tol
 - A purchase order does not increase stock.
 - Accepted goods receipt lines create stock lots and inventory receipt movements.
 - Rejected/damaged quantities must be recorded separately and must not become available stock.
-- Preserve supplier invoice cost, discounts, tax, freight allocation, and currency inputs needed for landed-cost calculation. Define the exact landed-cost policy in the costing specification.
+- Preserve supplier invoice currency and original costs, discounts, tax, freight, customs, and fees. Capture an approved FX snapshot to MMK at the inventory-recognition point; never revalue historical lots using today's rate.
+- Inventory valuation and management reporting use MMK.
 - A posted goods receipt is corrected with a reversal/adjustment, not overwritten.
 - Support partial receipts and multiple receipts against one purchase order.
 
@@ -116,7 +117,7 @@ Inventory must distinguish finished sellable variants, full bottles held for dir
 | Table | Important fields | Purpose |
 |---|---|---|
 | `inventory_locations` | id, name, is_active | One default location for v1; allows future extension without implementing multi-branch now |
-| `stock_lots` | id, variant_id, location_id, source_type, source_line_id, lot_code, received_at, original_qty, unit_cost, currency, cost_status | Immutable receipt/production cost layer |
+| `stock_lots` | id, variant_id, location_id, source_type, source_line_id, lot_code, received_at, original_qty, unit_cost_mmk, base_currency (MMK), source_currency, source_unit_cost, fx_rate_to_mmk_snapshot, cost_status | Immutable receipt/production cost layer |
 | `inventory_movements` | id, movement_number, movement_type, status, occurred_at, reference_type, reference_id, created_by, posted_at, notes | Header for each stock event |
 | `inventory_movement_lines` | id, movement_id, variant_id, lot_id, quantity_delta, unit_cost_snapshot, location_id, reason_code | Signed stock change by variant and lot |
 | `stock_reservations` | id, order_id, order_line_id, variant_id, lot_id (optional until allocated), location_id, reserved_qty, status, expires_at, created_at | Quantity committed to an order |
@@ -131,7 +132,7 @@ Inventory must distinguish finished sellable variants, full bottles held for dir
 - Stock on hand is derived from posted movement lines, optionally supported by a transactionally maintained balance projection for performance. A projection is rebuildable and never replaces the ledger.
 - Reservations reduce available-to-promise stock but do not reduce physical on-hand stock until fulfillment/consumption is posted.
 - Prevent overselling with atomic reservation/stock checks and row-level locking or equivalent concurrency-safe operations.
-- FIFO is the proposed default cost allocation method for eligible stock lots. The costing specification must define exceptions and confirm the policy before implementation.
+- FIFO is the proposed default cost allocation method for eligible stock lots. All stock-lot unit costs are valued in MMK; retain source-currency evidence.
 - Store the cost snapshot on each allocation so later supplier price changes cannot rewrite historical COGS.
 - Quarantined, rejected, damaged, and reserved stock must not be treated as generally available.
 - Every movement must have a reason and source reference where applicable.
@@ -159,7 +160,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 | `decant_batch_inputs` | id, batch_id, input_type, source_lot_id (optional), variant_id, quantity, unit_of_measure, unit_cost_snapshot | Liquid and packaging inputs consumed |
 | `decant_batch_outputs` | id, batch_id, output_variant_id, produced_qty, accepted_qty, rejected_qty, lot_id | Finished decant stock produced |
 | `decant_batch_wastage` | id, batch_id, wastage_type, quantity_ml, reason | Measured liquid loss/wastage |
-| `decant_cost_components` | id, batch_id, component_type, amount, currency, source_reference | Liquid, atomizer, label, packaging, labor/other approved cost components |
+| `decant_cost_components` | id, batch_id, component_type, amount_original, transaction_currency, fx_rate_to_mmk_snapshot, amount_mmk, source_reference | Liquid, atomizer, label, packaging, labor/other approved cost components |
 
 ### Rules
 
@@ -169,7 +170,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 - Wastage is explicit and cannot be hidden inside unexplained yield differences.
 - A completed batch posts source-liquid and packaging consumption and creates finished-decant stock atomically.
 - A completed batch cannot be edited in place; correct it with a reversal/rework process that preserves history.
-- Calculate batch cost from traceable input costs and approved additional cost components. Allocate cost to accepted outputs using the documented costing policy.
+- Calculate batch cost from traceable input costs and approved additional cost components, converting foreign-currency inputs using their recorded MMK FX snapshots. Allocate cost to accepted outputs using the documented costing policy.
 - Do not count the source bottle as available full-bottle stock after allocation to decant production.
 - Exact yield, fill tolerance, rounding, labor allocation, and overhead policy are open decisions for `DECANT_COSTING.md`.
 
@@ -181,7 +182,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 |---|---|---|
 | `customers` | id, display_name, phone, email, notes, created_at, archived_at | Customer profile; guest/anonymous sales must also be supported |
 | `customer_addresses` | id, customer_id, recipient, phone, address fields, township, city, delivery notes | Delivery addresses |
-| `sales_orders` | id, order_number, channel, order_status, payment_status, fulfillment_status, customer_id (nullable), currency, subtotal, discount_total, delivery_fee, tax_total, grand_total, created_by, confirmed_at, completed_at | POS or online/social order |
+| `sales_orders` | id, order_number, channel, order_status, payment_status, fulfillment_status, customer_id (nullable), transaction_currency (MMK for v1 sales), subtotal, discount_total, delivery_fee, tax_total, grand_total, created_by, confirmed_at, completed_at | POS or online/social order |
 | `sales_order_lines` | id, order_id, variant_id, description_snapshot, sku_snapshot, qty, unit_price, discount_amount, line_total, fulfillment_status | Item and price snapshot |
 | `order_status_history` | id, order_id, old_status, new_status, changed_by, changed_at, note | Order state history |
 | `order_line_allocations` | id, order_line_id, stock_lot_id, reserved_qty, fulfilled_qty, unit_cost_snapshot | Links order quantity to stock/cost lots |
@@ -206,7 +207,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 
 | Table | Important fields | Purpose |
 |---|---|---|
-| `payments` | id, order_id, payment_method, payment_reference, amount, currency, status, received_at, recorded_by | One or more payments per order; supports deposits and split payments |
+| `payments` | id, order_id, payment_method, payment_reference, amount_original, transaction_currency, fx_rate_to_mmk_snapshot, amount_mmk, status, received_at, recorded_by | One or more payments per order; supports deposits and split payments |
 | `payment_allocations` | id, payment_id, order_id, allocated_amount | Allocates received money to an order balance |
 | `refunds` | id, order_id, payment_id (optional), amount, currency, reason, status, requested_by, approved_by, posted_at | Refund request and posting |
 | `fulfillments` | id, order_id, fulfillment_number, method, status, recipient_snapshot, address_snapshot, tracking_reference, prepared_by, dispatched_at, delivered_at | Delivery/pickup lifecycle |
@@ -229,20 +230,31 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 | Table | Important fields | Purpose |
 |---|---|---|
 | `expense_categories` | id, name, stable_key, is_active | Configurable expense categories |
-| `expenses` | id, expense_number, category_id, description, amount, currency, incurred_at, status, supplier_id (optional), created_by, approved_by, posted_at | Operating expense record |
+| `expenses` | id, expense_number, category_id, description, amount_original, transaction_currency, fx_rate_to_mmk_snapshot, amount_mmk, incurred_at, status, supplier_id (optional), created_by, approved_by, posted_at | Operating expense record |
 | `expense_documents` | id, expense_id, storage_path, document_type, uploaded_by | Receipts and supporting files |
 | `cash_sessions` | id, opened_by, opened_at, opening_amount, closed_by, closed_at, expected_amount, counted_amount, variance_amount, status | Optional cash drawer reconciliation for POS |
 | `cash_session_entries` | id, cash_session_id, entry_type, reference_type, reference_id, amount, currency, created_at | Cash movement evidence |
 
 ### Rules
 
-- Revenue is not profit. Reporting must account for COGS, expenses, refunds, payment fees, delivery/courier charges, marketing, and delivery subsidies.
+- Revenue is not profit. Management reporting is in MMK and must account for COGS, expenses, refunds, payment fees, delivery/courier charges, marketing, and delivery subsidies.
+- Record realized FX gain/loss from later supplier settlement separately; do not silently change historic inventory cost.
 - Do not infer profit from sales totals alone.
 - Posted expenses are corrected by reversal/adjustment rather than deletion.
 - Expense approval and posting are separate states where required.
 - Preserve original currency and exchange-rate details if multi-currency purchasing is enabled.
 
-## 11. Loyalty (later release)
+## 11. Currency and foreign-exchange model
+
+- Base and reporting currency: **MMK**. Customer-facing sales/POS are MMK for v1.
+- Supplier purchases may use supported foreign currencies. Each document retains original amount and ISO currency code.
+- Where MMK valuation is needed, store the FX rate as MMK per one unit of foreign currency, its effective date, source/type, entered/approved by, capture timestamp, and resulting MMK amount.
+- FX snapshots on posted documents and stock lots are immutable. Never recalculate historic stock, COGS, or expenses using a current rate.
+- Stock lots and decant batches are costed in MMK. Preserve original currency evidence for reconciliation.
+- Later supplier settlement FX gain/loss is recorded separately from inventory cost.
+- MMK transactions use an FX rate of 1. Use NUMERIC for rates and monetary amounts, retaining precision until the documented rounding boundary.
+
+## 19. Loyalty (later release)
 
 Loyalty is not required for the initial MVP. When implemented, use a configurable loyalty program and an immutable points ledger rather than storing only a mutable balance.
 
@@ -350,8 +362,8 @@ All critical operations must be concurrency-safe and idempotent.
 
 The logical model deliberately leaves these decisions open; resolve them in business rules/costing specs before final SQL migrations:
 
-1. Confirm base currency and whether supplier purchases may use multiple currencies.
-2. Define landed-cost allocation (freight, tax, discounts, customs, fees).
+1. Define supported supplier currencies, FX rate source/approval, and the FX effective date used for purchase costing.
+2. Define landed-cost allocation (freight, tax, discounts, customs, fees) and FX conversion policy.
 3. Confirm FIFO policy and exact cost-layer behavior for returns and reversals.
 4. Define how a physical bottle is uniquely tracked and how remaining ml is measured/adjusted.
 5. Define decant fill tolerance, yield rounding, and treatment of wastage.
