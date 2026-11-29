@@ -78,6 +78,36 @@ Permission keys must be stable strings (for example, `inventory.adjust`, `goods_
 
 FX policy is fixed by the costing/database specifications: Owner and Administrator can enter and approve; Manager can enter proposed rates but cannot approve; other staff are view-only. A required pending approval blocks goods receipt posting.
 
+## 6. Approved v1 role matrix and sensitive-data boundaries
+
+The approved role structure is Owner, Administrator, Manager, Sales Staff, Inventory Staff, and Accountant. Fulfillment Staff is optional future scope. Use granular permission keys and server-side field-level/data-scope enforcement; do not rely on UI visibility.
+
+### Approval authority
+
+- **Discretionary sales discounts:** Owner or Administrator approval is required for every discount in v1. Sales Staff and Manager cannot approve discounts.
+- **Refunds:** Owner or Administrator approval is required for every refund, regardless of amount. Manager cannot approve or post refunds.
+- **Stock adjustments:** Inventory Staff may submit requests with reasons and evidence. Manager may approve only within an Owner-configured threshold and only when independent from the request/count/preparation. Above threshold requires Owner or Administrator. Until the Owner configures the threshold and its measurement basis, Manager approval is disabled; Owner/Administrator approval is required for all adjustments.
+- **FX:** Owner/Administrator enter and approve; Manager may submit a proposed rate but cannot approve; other staff are view-only. Pending approval blocks goods receipt posting.
+- Administrator cannot transfer ownership, remove the last Owner, or grant themselves Owner-only authority.
+
+### Accountant role — restricted by design
+
+Accountant access is limited to bookkeeping and reconciliation, not general business intelligence.
+
+**Allowed:** payment records/references and settlement reconciliation; expense drafts, receipts, categories and posted expense records; cash-session totals/reconciliation differences if enabled; aggregate period totals by payment method and expense category; aggregate revenue, expense and COGS figures required for bookkeeping; narrowly scoped accounting exports that omit customer identifiers and detailed commercial breakdowns.
+
+**Denied by default:** customer names/contact details/addresses/conversations and customer-level histories; order-line/customer linkage and customer spending; SKU/product sales rankings, velocity, demand, channel/campaign performance; pricing strategy, discounts and promotion administration; supplier directory, negotiated terms and supplier price history (specific invoice access requires a separate task-specific grant); detailed SKU/location inventory and movement history; SKU-level unit costs, margins and profitability (aggregate COGS may be visible for bookkeeping); user/role/permission administration, security settings and audit-log administration; approvals for refunds, discounts, FX, stock adjustments, goods receipts or inventory/decant movements; bulk export of customer, order, supplier, product-performance or inventory data.
+
+**Implementation safeguards:**
+1. Enforce permissions and row/column/data-scope restrictions on the server and database access path. Do not retrieve restricted data and merely hide it in the browser.
+2. Prefer purpose-built aggregate accounting views over unrestricted queries.
+3. Keep view and export permissions separate. Log every allowed export with actor, report type, filters, timestamp and row count.
+4. Do not grant Accountant broad SQL/database access, privileged storage access, or unrestricted audit-log access.
+5. Temporary exceptions require Owner authorization, a reason, an expiry, an audit record and revocation after the task. Do not let an Accountant grant or approve their own access.
+6. Test denied access through direct API/server requests as well as the UI.
+
+At launch, the Owner may perform all work using the Owner account. Do not create dummy staff accounts or weaken the staff policy. When hiring, create individual accounts and grant only the required role(s).
+
 ## 6. Database access and RLS boundary
 
 This is a security-critical design decision and must be validated in a proof of concept before production data is used.
@@ -172,7 +202,7 @@ Build vertical slices with tests; do not generate the entire application in one 
 
 ## 12. Decisions still requiring owner approval
 
-- Final detailed role-to-permission matrix beyond the already approved FX policy.
+- The v1 role structure, discount/refund approval authority, threshold-based stock-adjustment approval, and restricted Accountant data boundary are approved. The Owner must still configure the stock-adjustment threshold and measurement basis before Manager approvals can be enabled.
 - Exact Supabase Auth configuration, MFA requirement and staff invitation process.
 - Exact Drizzle connection/pooler strategy and RLS/privileged-operation pattern, proven with a security-focused prototype.
 - Backup, recovery point and recovery time expectations.
