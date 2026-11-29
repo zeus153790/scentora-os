@@ -137,7 +137,7 @@ The Accountant role is intentionally narrower than general finance access. Grant
 
 At launch, the Owner may perform all business tasks using the Owner account. Do not create dummy staff accounts or weaken the role policy for convenience. When staff are hired, create individual accounts and assign the minimum role(s) needed. Test each role and its denied data paths before enabling access.
 
-## 4. Catalogue and product model
+## 5. Catalogue and product model
 
 Separate a fragrance identity from the sellable inventory variant and from the packaging/condition of a particular unit.
 
@@ -164,7 +164,7 @@ A 5 ml decant and a 10 ml decant are different product variants/SKUs. Retail and
 
 For decant SKUs, `volume_ml` represents the nominal sale volume. Actual fill tolerances and production yield rules belong to decant production logic and must be specified separately.
 
-## 5. Suppliers and procurement
+## 6. Suppliers and procurement
 
 ### Tables
 
@@ -187,7 +187,7 @@ For decant SKUs, `volume_ml` represents the nominal sale volume. Actual fill tol
 - A posted goods receipt is corrected with a reversal/adjustment, not overwritten.
 - Support partial receipts and multiple receipts against one purchase order.
 
-## 6. Inventory, stock lots, and movement ledger
+## 7. Inventory, stock lots, and movement ledger
 
 Inventory must distinguish finished sellable variants, full bottles held for direct sale, source bottles allocated to decanting, decant units, and packaging supplies.
 
@@ -229,7 +229,7 @@ For each physical full bottle, the system must know whether it is:
 
 A bottle allocated as a decant source cannot also be sold as a full bottle. Its remaining liquid is tracked in millilitres. Decant production consumes actual measured millilitres, including recorded wastage where applicable.
 
-## 7. Decant production and costing
+## 8. Decant production and costing
 
 ### Tables
 
@@ -253,7 +253,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 - Do not count the source bottle as available full-bottle stock after allocation to decant production.
 - Exact yield, fill tolerance, rounding, labor allocation, and overhead policy are open decisions for `DECANT_COSTING.md`.
 
-## 8. Customers, sales, and orders
+## 9. Customers, sales, and orders
 
 ### Tables
 
@@ -280,7 +280,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 - Returns do not automatically imply a refund or restock. Returned item condition and inspection determine whether stock can be returned to sellable inventory.
 - Prevent arbitrary edits to posted sales. Use returns, credit/refund records, and reversal entries.
 
-## 9. Payments, refunds, and fulfillment
+## 10. Payments, refunds, and fulfillment
 
 ### Tables
 
@@ -302,7 +302,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 - Delivery status must not be used as a substitute for payment status.
 - Payment, refund, and fulfillment histories are append-only after posting.
 
-## 10. Expenses and finance
+## 11. Expenses and finance
 
 ### Tables
 
@@ -323,7 +323,7 @@ A bottle allocated as a decant source cannot also be sold as a full bottle. Its 
 - Expense approval and posting are separate states where required.
 - Preserve original currency and exchange-rate details if multi-currency purchasing is enabled.
 
-## 11. Currency and foreign-exchange model
+## 12. Currency and foreign-exchange model
 
 ### Approved v1 policy
 
@@ -354,18 +354,8 @@ For the applied purchase rate, store an immutable FX snapshot on the goods-recei
 
 Use NUMERIC for rates and monetary amounts, retaining precision until the documented rounding boundary.
 
-## 20. Loyalty (later release)
 
-Loyalty is not required for the initial MVP. When implemented, use a configurable loyalty program and an immutable points ledger rather than storing only a mutable balance.
-
-Potential tables:
-- `loyalty_programs`
-- `loyalty_accounts`
-- `loyalty_transactions`
-
-Earn/redeem rules, refunds, expiry, and exclusions must be specified in business rules before activation.
-
-## 12. Audit and settings
+## 13. Audit and settings
 
 ### Tables
 
@@ -383,7 +373,7 @@ Earn/redeem rules, refunds, expiry, and exclusions must be specified in business
 - Avoid storing secrets or unnecessary personal data in audit payloads.
 - Human-readable document numbers must be generated safely under concurrency; do not rely on client-side counters.
 
-## 13. Important relationships
+## 14. Important relationships
 
 - One brand has many fragrances.
 - One fragrance has many product variants.
@@ -399,7 +389,7 @@ Earn/redeem rules, refunds, expiry, and exclusions must be specified in business
 - One user has many role assignments and permission overrides; one role has many permission grants.
 - One user may perform many audit events.
 
-## 14. Indexing and integrity requirements
+## 15. Indexing and integrity requirements
 
 At minimum, plan indexes for:
 - Unique SKU, brand normalized name where appropriate, fragrance lookup fields.
@@ -415,7 +405,7 @@ Use check constraints to enforce positive quantities where appropriate, nonnegat
 
 Use unique idempotency keys for retryable critical operations (such as order posting, payment recording, and batch completion) to prevent duplicate writes on network retries.
 
-## 15. Transaction boundaries
+## 16. Transaction boundaries
 
 The following must be atomic:
 1. Goods receipt posting: validate receipt → create lots → post receipt movements → update any balance projection.
@@ -428,7 +418,7 @@ The following must be atomic:
 
 All critical operations must be concurrency-safe and idempotent.
 
-## 16. Security and RLS design requirements
+## 17. Security and RLS design requirements
 
 - Enable RLS on tables exposed through Supabase APIs.
 - Define explicit policies for each table and operation; do not assume that hiding tables from the UI is sufficient.
@@ -438,7 +428,7 @@ All critical operations must be concurrency-safe and idempotent.
 - Never expose service-role or database credentials to browser code.
 - Test both allowed and denied access for every role, including combined-role users and deactivated users.
 
-## 17. MVP implementation priority
+## 18. MVP implementation priority
 
 ### Required for first usable internal release
 - Profiles, roles, permissions, user-role and role-permission tables.
@@ -476,3 +466,14 @@ The logical model deliberately leaves these decisions open; resolve them in busi
 12. Confirm whether cash drawer sessions are needed in the first POS release.
 
 Do not implement production migrations until these decisions are reviewed and the corresponding SQL/Drizzle schema and tests are approved.
+
+## 20. Loyalty (later release)
+
+Loyalty is not required for the initial MVP. When implemented, use a configurable loyalty program and an immutable points ledger rather than storing only a mutable balance.
+
+Potential tables:
+- `loyalty_programs`
+- `loyalty_accounts`
+- `loyalty_transactions`
+
+Earn/redeem rules, refunds, expiry, and exclusions must be specified in business rules before activation.
