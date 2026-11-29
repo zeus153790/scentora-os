@@ -210,3 +210,14 @@ Build vertical slices with tests; do not generate the entire application in one 
 - Remaining operational decisions listed in `DATABASE_DESIGN.md`.
 
 Until these decisions and the implementation plan are reviewed, this document is a design baseline, not permission to deploy production code or production migrations.
+
+
+---
+
+## Authorization and integrity for bundles and campaigns
+
+- Bundle creation/editing/pricing and campaign administration require dedicated permission keys and server-side checks.
+- Bundle reservation, component consumption, sale posting and cancellation release must be atomic, concurrency-safe and idempotent.
+- Promotion draft, preview, approval, activation and redemption must be separately permissioned and audited. Until O-018 through O-020 are resolved, activation/redemption endpoints remain disabled server-side.
+- Every applied discount retains approval or approved campaign reference and immutable price snapshot. Campaigns cannot bypass Owner/Admin discretionary-discount approval.
+- Segment, SKU, packaging, bundle and campaign analytics remain subject to Accountant restrictions.
