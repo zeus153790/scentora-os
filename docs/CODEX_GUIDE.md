@@ -33,3 +33,16 @@ Use task-specific branches unless directed otherwise. Keep commits focused. Do n
 
 ## Stop conditions
 Ask before inventing a financial rule or threshold, weakening security, changing posted records destructively, modifying production data/DNS, adding paid services/external integrations or materially expanding v1.
+
+
+---
+
+## Codex rules for packaging, bundles and promotions
+
+- Enforce launch decant sizes 2ML, 5ML, 10ML and 30ML server-side.
+- Model merchandising segment separately from technical fragrance attributes.
+- Each packaging choice is a distinct sellable SKU linked to decant size and packaging supply. Track actual consumption and immutable cost snapshots.
+- Discovery bundles are component recipes. Reservation, sale and cancellation process all component stock atomically with component-level lot allocations and idempotency.
+- Until O-018 through O-020 are approved, promotions may be drafted/previewed only. Do not activate or auto-apply campaigns.
+- Never invent bottle designs, costs, prices, margins, bundle compositions, campaign stacking or discount limits.
+- Test unsupported sizes, multiple packaging variants, component shortage, atomicity, cancellation release, retries and promotion permission denial.
