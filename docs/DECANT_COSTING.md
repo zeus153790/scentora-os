@@ -6,18 +6,34 @@
 
 This is the initial operational costing design, not statutory accounting or tax advice. Open decisions at the end require owner approval before production costing is enabled.
 
-## 1. Approved currency policy
+## 1. Approved currency and FX policy
 
-- MMK is Scentora's base and reporting currency.
-- Customer-facing sales and POS prices are MMK in the initial release.
-- Supplier purchases may be recorded in supported foreign currencies.
-- Preserve the original amount and ISO currency code on supplier documents and expenses.
-- For MMK valuation, store an immutable FX snapshot. Define the rate as MMK per one unit of foreign currency.
-- Example: if one USD is valued at 3,500 MMK for a receipt, store 3,500 as the rate for that receipt.
-- Record the rate, effective date, source/type, entered_by, approved_by where required, and captured_at.
-- Do not silently fetch a live rate or change a posted receipt's rate. The applied rate must follow an owner-approved rate-entry policy.
+### Approved v1 settings
+
+- Base and reporting currency: **MMK**.
+- Customer-facing sales and POS prices: **MMK**.
+- Supported supplier purchase currencies: **USD, THB, SGD, CNY, EUR** (ISO 4217 codes).
+- Applied purchase-costing FX method: **manual entry**. The manually entered and approved rate is authoritative.
+- Purchase-costing FX effective date: **goods receipt date**.
+- Rate direction: **MMK per 1 unit of foreign currency**.
+- Preserve original invoice amount/currency and the applied FX snapshot, including rate, effective date, source/evidence, entered_by, approved_by where required, and captured_at.
 - MMK transactions use rate 1 and original amount equals MMK amount.
+- A posted receipt's applied rate and MMK stock cost are immutable. Corrections require a reversal/correction workflow.
 - Never rewrite historic inventory cost, COGS, or completed batch cost because the exchange rate changes later.
+
+### Binance P2P as an indicative reference (not automatic costing)
+
+Myanmar FX rates can move frequently, so Scentora may provide a Binance P2P reference quote to help the operator choose a manual rate.
+
+- The intended reference market is **USDT/MMK**. USDT is a crypto asset, so this is an indicative market reference and must not be described as an official USD/MMK bank rate.
+- If quote retrieval is implemented, display the quote side (buy/sell USDT), rate, observation/fetch timestamp, and available payment-method/ad-limit context.
+- Binance P2P prices are user advertisements and can differ by merchant, payment method, trade size, and availability. A quote is not a guaranteed executable rate.
+- A permitted user must review the reference and manually enter/confirm the actual MMK-per-invoice-currency rate used for costing. The applied rate remains MANUAL; optionally link the supporting quote observation.
+- Never automatically copy a live P2P quote into a goods receipt, and never change an already-posted rate when the market moves.
+- If the reference feed is unavailable or unsuitable, manual rate entry must continue to work. Allow a note or source attachment as evidence.
+- Do not collect Binance credentials or implement crypto/P2P order placement for this feature.
+
+Binance currently describes public P2P quote/ad-list queries in its P2P Skills Hub, but this does not guarantee a stable, generally supported integration contract. Verify endpoint availability for MMK, terms, rate limits, and payload behavior before implementing the optional reference feed.
 
 ## 2. Supplier purchase and landed cost
 
@@ -181,9 +197,9 @@ Use PostgreSQL NUMERIC for money, FX rates, ml, and cost-per-ml. Never use float
 
 ## 11. Decisions required before production costing
 
-1. Supported supplier currencies for v1.
-2. Who may enter and approve FX rates, and the chosen rate source/convention.
-3. FX effective date for purchase costing (invoice date versus receipt/recognition date).
+1. Approved for v1: supplier currencies USD, THB, SGD, CNY, EUR; manual applied rate; goods-receipt effective date; rate direction MMK per one foreign-currency unit.
+2. Confirm which staff roles may enter and approve manual FX rates and any approval threshold before production migrations.
+3. Verify whether Binance P2P exposes a usable USDT/MMK quote in the target market and confirm endpoint stability, terms, and filters before implementing the optional reference feed. The feed must remain non-authoritative.
 4. Landed-cost allocation basis for shared freight, customs, and fees.
 5. Treatment of recoverable taxes and supplier credits.
 6. Whether bottle packaging/presentation cost is included in source-liquid cost and how residual bottle value is treated.
