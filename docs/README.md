@@ -13,3 +13,10 @@
 8. SECURITY_ARCHITECTURE.md — authentication, authorization, data protection and deployment.
 
 Read Product Requirements, Business Workflows and Decisions Log first, then technical specifications. Use Codex Guide and Implementation Plan when preparing coding tasks. A draft document or unresolved decision is not permission to invent behavior.
+
+
+---
+
+## Owner-confirmed launch scope
+
+Launch decant sizes: 2ML, 5ML, 10ML and 30ML. Merchandising segments: UAE, Designer, Niche and Ultra-niche. Packaging-specific decant SKUs, component-based discovery bundles and configurable campaigns are in scope; campaign activation is gated by open Owner decisions. Codex follows the staged Implementation Plan and phase exit criteria.
