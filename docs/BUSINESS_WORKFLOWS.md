@@ -57,3 +57,28 @@ OPEN: expense approval limits and posting delegation.
 
 ## 10. Exception rules
 Retries must not duplicate receipts, sales, payments or batches. Concurrent reservations must not oversell. Posted records are not destructively edited. Missing FX approval blocks receipt posting. Missing cost inputs are incomplete, never fabricated.
+
+
+---
+
+## Merchandising, packaging, bundles and campaigns
+
+### Fragrance segments and packaging
+- Assign each fragrance an editable segment: UAE, Designer, Niche or Ultra-niche; this is not a technical fragrance attribute.
+- Launch decants are limited to 2ML, 5ML, 10ML and 30ML. Reject other sizes server-side.
+- A fragrance/size can have multiple packaging variants. Each has its own SKU, MMK price, packaging supply consumption and cost snapshot.
+- Configure actual bottle designs and size compatibility from sourced packaging. Record actual packaging consumed and rejected/damaged packaging separately.
+
+### Discovery bundles
+- A bundle is a configurable offer composed of explicit component SKUs and quantities; it can combine fragrances, sizes and packaging.
+- Reserve every component in one transaction or none. Sale posting consumes each component from its own stock lot and preserves component-level COGS. Cancellation releases all component reservations.
+- Snapshot composition and price on orders. Refunds/returns link to original component allocations.
+- Pre-packed bundle inventory is OPEN (O-021); do not implement before approval.
+
+### Promotions
+- Planned mechanics: fixed amount off, percentage off, fixed bundle price, buy-X-get-Y, gift/sample with qualifying purchase, flash sales and seasonal campaigns.
+- Store schedule, eligible SKUs/segments, exclusions, mechanics, minimum purchase, limits, creator, approver and timestamps.
+- Preserve original price, discount, final price and campaign reference on orders.
+- Preview expected net sales, estimated COGS and gross profit; flag incomplete costs. Numerical margin floor is not approved.
+- Campaign approval/activation, stacking and usage limits are OPEN (O-018 to O-020). Until approved, draft/preview only; no production activation or automatic application. Campaigns cannot bypass Owner/Admin discretionary-discount approval.
+- Reports by segment, size, packaging, bundle and campaign remain subject to Accountant restrictions.
