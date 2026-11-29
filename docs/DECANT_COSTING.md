@@ -217,3 +217,15 @@ Use PostgreSQL NUMERIC for money, FX rates, ml, and cost-per-ml. Never use float
 10. Return costing and supplier rejection/claim treatment.
 
 Until these are approved, the system may capture the required evidence, but it must not invent FX rates, cost allocations, or accounting treatment.
+
+
+---
+
+## Packaging-specific and bundle costing
+
+- Each packaging option is a distinct decant SKU. Record packaging inputs and actual quantities consumed.
+- Decant cost includes source liquid and selected packaging components according to approved costing policy. Keep liquid and packaging costs separately traceable; never assume luxury and basic packaging have equal cost.
+- Packaging cost must come from received stock-lot costs or approved supplier evidence. Never invent costs or markup.
+- Bundle COGS is the sum of actual component stock-lot allocations, not an invented average. Bundle discounts affect net sales, not historical component costs.
+- Free samples/gifts still consume stock and incur cost; record them against the order/campaign.
+- Campaign preview may estimate gross profit only when required costs are known; flag incomplete costs. Margin floors and loss-leading policy remain OPEN.
