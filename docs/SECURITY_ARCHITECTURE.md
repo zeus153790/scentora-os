@@ -108,7 +108,7 @@ Accountant access is limited to bookkeeping and reconciliation, not general busi
 
 At launch, the Owner may perform all work using the Owner account. Do not create dummy staff accounts or weaken the staff policy. When hiring, create individual accounts and grant only the required role(s).
 
-## 6. Database access and RLS boundary
+## 7. Database access and RLS boundary
 
 This is a security-critical design decision and must be validated in a proof of concept before production data is used.
 
@@ -123,7 +123,7 @@ This is a security-critical design decision and must be validated in a proof of 
 
 Before implementation, choose and document the exact connection approach for Vercel serverless (including Supabase pooler mode, connection limits and transaction behavior). Test migrations and transactions against the selected connection.
 
-## 7. Critical business-operation safeguards
+## 8. Critical business-operation safeguards
 
 The following operations must be server-authorized, transactional, concurrency-safe and idempotent:
 - Goods receipt posting and stock-lot creation
@@ -139,7 +139,7 @@ Use database constraints and transaction-level checks in addition to Zod validat
 
 Posted inventory and financial records are immutable. Correct them with linked reversal/adjustment records.
 
-## 8. Audit and operational security
+## 9. Audit and operational security
 
 Record actor, action, target entity, timestamp, outcome and relevant before/after values for sensitive operations, including:
 - Login/account lifecycle events where available
@@ -156,7 +156,7 @@ Audit records must not contain passwords, access tokens, database credentials or
 
 Apply server-side input validation, output encoding, safe error messages, rate limiting on authentication-sensitive endpoints, secure cookies/session handling and dependency updates. Uploads must validate file type/size and use private storage for supplier invoices and sensitive documents.
 
-## 9. Environment and deployment strategy
+## 10. Environment and deployment strategy
 
 Maintain separate environments:
 - **Local development:** developer machine and non-production credentials/data.
@@ -171,7 +171,7 @@ Use reviewed migrations committed to Git. Apply migrations to development first,
 
 The existing `www.nexamint.tech` site must remain unchanged. Only the approved Scentora subdomain should be connected to the Scentora application. Do not change apex or www DNS records as part of this project unless the owner explicitly approves a specific change.
 
-## 10. Testing and release gates
+## 11. Testing and release gates
 
 Before a feature is accepted:
 - Unit tests cover domain rules and permission resolution.
@@ -184,7 +184,7 @@ Before a feature is accepted:
 
 No production release until authentication, authorization, backup/recovery, audit, migration and critical workflow tests pass.
 
-## 11. Implementation sequence
+## 12. Implementation sequence
 
 1. Repository/app skeleton, linting, formatting, TypeScript and test framework.
 2. Environment configuration and Supabase Auth integration.
@@ -200,7 +200,7 @@ No production release until authentication, authorization, backup/recovery, audi
 
 Build vertical slices with tests; do not generate the entire application in one Codex task.
 
-## 12. Decisions still requiring owner approval
+## 13. Decisions still requiring owner approval
 
 - The v1 role structure, discount/refund approval authority, threshold-based stock-adjustment approval, and restricted Accountant data boundary are approved. The Owner must still configure the stock-adjustment threshold and measurement basis before Manager approvals can be enabled.
 - Exact Supabase Auth configuration, MFA requirement and staff invitation process.
