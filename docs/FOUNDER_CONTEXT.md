@@ -70,8 +70,9 @@ Use this order when interpreting project direction:
 1. The latest explicit Owner instruction or approval.
 2. The approved entries and change history in `DECISIONS_LOG.md`.
 3. Approved requirements and workflow specifications.
-4. Technical architecture, database, costing and security specifications.
-5. This founder context and `PROJECT_HISTORY.md`.
-6. Codex or assistant assumptions and suggestions.
+4. Technical architecture, RBAC, database, costing and security specifications.
+5. `IMPLEMENTATION_PLAN.md` and `CODEX_GUIDE.md`.
+6. This founder context and `PROJECT_HISTORY.md`.
+7. Codex or assistant assumptions and suggestions.
 
 If two authoritative sources conflict, stop and ask the Owner to resolve the conflict. Do not silently choose one. This document provides context; it does not override the Decisions Log or approve an OPEN item.

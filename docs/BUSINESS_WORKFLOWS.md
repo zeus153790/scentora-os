@@ -48,12 +48,12 @@ OPEN: exact payment-method list, deposit rules, COD settlement and courier-fee t
 Create request referencing original order/payment, amount and reason. Owner/Administrator must approve every refund regardless of amount. Validate remaining refundable balance before posting. Inspect returned goods separately; restock only after inspection approval, otherwise quarantine or write off. Link refund, return inspection and stock movement without conflating them.
 
 ## 8. Stock counts and adjustments
-Create count session and expected-quantity snapshot. Record counted quantities and evidence. Variance is a proposed adjustment, not an overwrite. Inventory Staff submit requests. Manager may approve only within an Owner-configured threshold and when independent from request/count preparation. Above threshold requires Owner/Administrator. Until threshold and basis are configured, all adjustments require Owner/Administrator. Posting creates immutable movements.
+Create count session and expected-quantity snapshot. Record counted quantities and evidence. Variance is a proposed adjustment, not an overwrite. Inventory Staff submit requests. Manager approval is disabled until the Owner configures a threshold and measurement basis; once configured, Manager may approve eligible within-threshold adjustments. Whether Manager approval must be independent of the request, count, or preparation remains OPEN (O-025). Above threshold requires Owner/Administrator. Posting creates immutable movements.
 
 ## 9. Expenses and reports
 Expense drafts record category, amount, currency, date and evidence. Posting requires approved expense policy. Reports distinguish gross/net sales, discounts, refunds, COGS, gross profit, operating expenses, delivery costs/subsidies and payment fees. Never label gross profit as net profit.
 
-OPEN: expense approval limits and posting delegation.
+OPEN: expense approval limits and posting delegation; whether an Owner or Administrator may approve their own discretionary-discount or refund request (O-024).
 
 ## 10. Exception rules
 Retries must not duplicate receipts, sales, payments or batches. Concurrent reservations must not oversell. Posted records are not destructively edited. Missing FX approval blocks receipt posting. Missing cost inputs are incomplete, never fabricated.

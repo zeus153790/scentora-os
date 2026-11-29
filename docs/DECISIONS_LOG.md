@@ -71,6 +71,8 @@ Status: APPROVED means explicitly accepted by Owner; PROPOSED means recommendati
 | O-021 | Bundles | Whether bundles may be pre-packed as stock or only composed from component inventory |
 | O-022 | Packaging | Actual bottle designs, size compatibility, sourcing and acceptance standards |
 | O-023 | Pricing | Initial markup/target margin by segment and packaging; no margin percentage approved |
+| O-024 | Approvals | Whether an Owner or Administrator may approve their own discretionary-discount or refund request |
+| O-025 | Stock | Whether Manager approval of an eligible within-threshold adjustment must be independent of the request, count, or preparation |
 
 ## 4. Deferred
 Public storefront/customer accounts; loyalty; multi-branch; native apps; courier automation; automatic FX application or crypto trading; advanced accounting/general ledger; marketing automation and customer segmentation.

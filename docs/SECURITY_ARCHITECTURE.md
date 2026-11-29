@@ -86,7 +86,7 @@ The approved role structure is Owner, Administrator, Manager, Sales Staff, Inven
 
 - **Discretionary sales discounts:** Owner or Administrator approval is required for every discount in v1. Sales Staff and Manager cannot approve discounts.
 - **Refunds:** Owner or Administrator approval is required for every refund, regardless of amount. Manager cannot approve or post refunds.
-- **Stock adjustments:** Inventory Staff may submit requests with reasons and evidence. Manager may approve only within an Owner-configured threshold and only when independent from the request/count/preparation. Above threshold requires Owner or Administrator. Until the Owner configures the threshold and its measurement basis, Manager approval is disabled; Owner/Administrator approval is required for all adjustments.
+- **Stock adjustments:** Inventory Staff may submit requests with reasons and evidence. Manager approval is disabled until the Owner configures a threshold and measurement basis. Once configured, Manager may approve eligible within-threshold adjustments. Whether Manager approval must be independent of the request, count, or preparation is OPEN (O-025). Above threshold requires Owner or Administrator.
 - **FX:** Owner/Administrator enter and approve; Manager may submit a proposed rate but cannot approve; other staff are view-only. Pending approval blocks goods receipt posting.
 - Administrator cannot transfer ownership, remove the last Owner, or grant themselves Owner-only authority.
 
@@ -202,7 +202,7 @@ Build vertical slices with tests; do not generate the entire application in one 
 
 ## 13. Decisions still requiring owner approval
 
-- The v1 role structure, discount/refund approval authority, threshold-based stock-adjustment approval, and restricted Accountant data boundary are approved. The Owner must still configure the stock-adjustment threshold and measurement basis before Manager approvals can be enabled.
+- The v1 role structure, discount/refund approval authority, threshold-based stock-adjustment approval, and restricted Accountant data boundary are approved. The Owner must still configure the stock-adjustment threshold and measurement basis before Manager approvals can be enabled. Whether Manager approval must be independent of the request, count, or preparation remains OPEN (O-025), as does whether an Owner or Administrator may approve their own discount/refund request (O-024).
 - Exact Supabase Auth configuration, MFA requirement and staff invitation process.
 - Exact Drizzle connection/pooler strategy and RLS/privileged-operation pattern, proven with a security-focused prototype.
 - Backup, recovery point and recovery time expectations.

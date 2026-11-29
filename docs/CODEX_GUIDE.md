@@ -6,7 +6,8 @@ Before planning work in a new Codex session, read:
 1. `docs/FOUNDER_CONTEXT.md`
 2. `docs/PROJECT_HISTORY.md`
 3. `docs/README.md`
-4. The relevant product, workflow, decision and technical specification documents.
+4. `docs/DECISIONS_LOG.md`, `docs/ARCHITECTURE.md`, and `docs/RBAC_SPECIFICATION.md`.
+5. The relevant product, workflow, implementation, and remaining technical specification documents.
 
 The Founder Context explains roles and collaboration expectations. Project History explains the business journey. Neither document overrides an approved business decision.
 
@@ -18,7 +19,7 @@ If documents conflict, stop and report the conflict. Use this order:
 1. Latest explicit Owner decision or approval.
 2. `DECISIONS_LOG.md`.
 3. Product requirements and business workflows.
-4. Database, costing and security specifications.
+4. Architecture, RBAC, database, costing and security specifications.
 5. This guide and implementation plan.
 6. Founder context and project history.
 7. Codex assumptions (never authoritative).

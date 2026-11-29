@@ -58,7 +58,7 @@ Defer public storefront, customer accounts, loyalty, multi-branch, native apps, 
 - A clean development database can be built from committed migrations.
 
 ## Related documents
-See BUSINESS_WORKFLOWS.md, DATABASE_DESIGN.md, DECANT_COSTING.md, SECURITY_ARCHITECTURE.md, CODEX_GUIDE.md, IMPLEMENTATION_PLAN.md and DECISIONS_LOG.md.
+See ARCHITECTURE.md, RBAC_SPECIFICATION.md, BUSINESS_WORKFLOWS.md, DATABASE_DESIGN.md, DECANT_COSTING.md, SECURITY_ARCHITECTURE.md, CODEX_GUIDE.md, IMPLEMENTATION_PLAN.md and DECISIONS_LOG.md.
 
 
 ---
