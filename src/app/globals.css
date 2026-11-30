@@ -1,0 +1,405 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #f8f7f5;
+  --surface: #ffffff;
+  --surface-muted: #f1efeb;
+  --text: #1d1c1a;
+  --text-muted: #67635d;
+  --border: #ddd9d1;
+  --accent: #5b2a43;
+  --accent-strong: #3e192c;
+  --accent-soft: #f1e6eb;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --canvas: #171514;
+  --surface: #211f1d;
+  --surface-muted: #2b2825;
+  --text: #f5f2ef;
+  --text-muted: #c4beb7;
+  --border: #48423c;
+  --accent: #e6a9c3;
+  --accent-strong: #f2c3d6;
+  --accent-soft: #3d2732;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    --canvas: #171514;
+    --surface: #211f1d;
+    --surface-muted: #2b2825;
+    --text: #f5f2ef;
+    --text-muted: #c4beb7;
+    --border: #48423c;
+    --accent: #e6a9c3;
+    --accent-strong: #f2c3d6;
+    --accent-soft: #3d2732;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--canvas);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: Inter, "Noto Sans Myanmar", "Myanmar Text", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.app-shell {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr);
+}
+
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  padding: 2rem 1.25rem;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-mark strong,
+.brand-mark small {
+  display: block;
+}
+
+.brand-mark strong {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark small {
+  max-width: 11rem;
+  margin-top: 0.125rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.brand-emblem {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 0.85rem;
+  background: var(--accent);
+  color: white;
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+}
+
+.app-navigation {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.app-navigation a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-navigation a:hover,
+.app-navigation a[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.app-main-column {
+  min-width: 0;
+}
+
+.app-topbar {
+  display: flex;
+  min-height: 6.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem clamp(1.25rem, 4vw, 4rem);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+}
+
+.eyebrow {
+  margin: 0 0 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.app-topbar h1 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  letter-spacing: -0.035em;
+}
+
+.app-content {
+  padding: clamp(1.25rem, 4vw, 4rem);
+}
+
+.preference-control {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.preference-control select {
+  min-width: 7.5rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.foundation-panel {
+  max-width: 72rem;
+}
+
+.foundation-intro {
+  max-width: 48rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 180%);
+}
+
+.status-pill {
+  display: inline-flex;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  color: var(--accent-strong);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.foundation-intro h2 {
+  margin: 1rem 0 0;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+.foundation-intro p {
+  max-width: 40rem;
+  margin: 1rem 0 0;
+  color: var(--text-muted);
+}
+
+.foundation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.foundation-card {
+  min-height: 10rem;
+  padding: 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+
+.foundation-card h3 {
+  margin: 0;
+  color: var(--accent-strong);
+  font-size: 1rem;
+}
+
+.foundation-card p {
+  margin: 0.6rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.auth-card {
+  width: min(100%, 30rem);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.auth-card h1 {
+  margin: 0.4rem 0 0;
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.auth-card > p:not(.eyebrow):not(.auth-notice):not(.auth-error) {
+  color: var(--text-muted);
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.auth-form input,
+.auth-form button {
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.auth-form button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.auth-form button:disabled,
+.auth-form input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.auth-notice,
+.auth-error {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border-radius: 0.65rem;
+}
+
+.auth-notice {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.auth-error {
+  background: #fbe9e9;
+  color: #8a1f1f;
+}
+
+html[data-theme="dark"] .auth-error {
+  background: #462525;
+  color: #ffc6c6;
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .app-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-mark small,
+  .app-navigation a span {
+    display: none;
+  }
+
+  .app-navigation {
+    display: flex;
+  }
+
+  .app-navigation a {
+    padding: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .app-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .foundation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .preference-control select {
+    min-width: 6.5rem;
+  }
+}

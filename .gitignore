@@ -70,6 +70,10 @@ web_modules/
 .env.*
 !.env.example
 
+# Operating-system and local deployment metadata
+.DS_Store
+.vercel/
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache

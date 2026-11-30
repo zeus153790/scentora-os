@@ -10,6 +10,8 @@ Reconcile approved decisions/docs; inspect repo/environment read-only; choose is
 Next.js/TypeScript scaffold; lint/format/typecheck/tests; env validation; Supabase Auth; Owner bootstrap; profiles; organizations/membership/tenant context; RBAC; audit; idempotency; responsive shell; foundational RLS/grants.
 **Exit:** Owner login; inactive/unauthenticated denial; tenant isolation tests; no public staff signup; direct server authorization; reproducible migrations; secrets server-only.
 
+**Verified foundation status (30 November 2026):** The local task branch contains the App Router/TypeScript scaffold, strict tooling, centralized environment parsing, server-only Supabase Auth client/proxy boundary, tested RBAC/tenant-context/Owner-bootstrap contracts, responsive shell, localization, and theme preference infrastructure. Committed Drizzle migrations define the Phase 1 organization, access, audit, and idempotency schema plus default-deny RLS/grants. They passed only in an ephemeral local PostgreSQL test cluster; no external Supabase configuration changed and no migration was applied remotely. No Owner account or membership was bootstrapped and no business module was enabled. O-013's authenticated Data API/JWT verification remains an explicit gate for the eventual direct database adapter and exposed-table RLS proof.
+
 ## Phase 2 — Organization settings, catalogue and packaging
 Settings, currency/timezone, one main location (multi-location schema), brands/fragrances/attributes/segments/variants/SKUs/prices/archive, packaging supplies/designs/compatibility.
 **Exit:** 2/5/10/30ML only; retail/tester/decant distinct; archive preserves history; price snapshots stable.

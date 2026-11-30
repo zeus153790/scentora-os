@@ -106,9 +106,17 @@ The following require technical validation during implementation and must not be
 - RLS policy strategy for each table and the chosen server-side database access path.
 - Whether any critical operations need PostgreSQL functions in addition to application transactions.
 - Backup/restore plan and production operational limits for the selected Supabase plan.
-- The remaining operational, privacy, costing, promotion, payment, packaging, bundle, pricing, and approval-workflow decisions recorded as O-001 through O-025 in `DECISIONS_LOG.md`.
+- The remaining operational, privacy, costing, promotion, payment, packaging, bundle, pricing, and approval-workflow decisions recorded as OPEN in `DECISIONS_LOG.md`.
 
 Do not treat this architecture document as permission to resolve these items by implementation assumption.
+
+## 10. Phase 1 foundation implementation status
+
+The initial application scaffold now provides a Next.js App Router/TypeScript project with strict static checks, formatting, unit tests, centralized server-side environment parsing, baseline response-security headers, a responsive application shell, and centralized English/Myanmar plus Light/Dark/System preference infrastructure.
+
+The access foundation contains pure, tested server-domain contracts for active-account denial, combined role grants, direct ALLOW/DENY precedence, trusted organization selection, transactional initial-Owner bootstrap planning, and last-Owner protection. The request-scoped Supabase SSR client, request proxy, and authenticated-actor helper are server-only. They do not make the browser responsible for identity or permissions.
+
+The committed Drizzle migration foundation defines organization, profile, membership, RBAC, audit, and idempotency tables with UUID keys, tenant-aware foreign keys, RLS/default-deny policies, and Data API grants limited to member self-read/context discovery. It is verified only through an ephemeral local PostgreSQL test cluster and has not been applied to Supabase. It creates no Supabase users, organization records, role grants, or direct Drizzle adapter. No business module is operational. O-013's authenticated Supabase Data API/JWT verification remains OPEN; a direct Drizzle connection must not be added or represented as user-RLS-protected until the required proof and tests are complete. See `DATABASE_FOUNDATION_RUNBOOK.md`.
 
 
 ---

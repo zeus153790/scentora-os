@@ -92,7 +92,7 @@ The following rules are approved for v1 and must be enforced server-side:
 | Refund | Every refund requires Owner or Administrator approval regardless of amount. Manager and other staff cannot approve or post it. |
 | Manual purchase FX entry | Owner and Administrator may enter and approve. Manager may enter a proposal only. Other staff are view-only. |
 | Manual purchase FX approval | Only Owner or Administrator may approve. A Manager cannot approve their own or another user's proposed rate. Required pending approval blocks goods-receipt posting. |
-| Stock adjustment | Inventory Staff may submit a reasoned request with count evidence. Manager approval is disabled until the Owner configures a threshold and measurement basis. Once configured, a Manager may approve eligible within-threshold adjustments; whether that approval must be independent of the request, count, or preparation is OPEN (O-025). Above-threshold adjustments require Owner or Administrator approval. |
+| Stock adjustment | Inventory Staff may submit a reasoned request with count evidence. Manager approval is disabled until the Owner configures a threshold and measurement basis. Once configured, a Manager may approve eligible within-threshold adjustments only when independent of requester, counter, and preparer (D-035). Above-threshold adjustments require Owner or Administrator approval. |
 
 Campaign activation and automatic discount application remain disabled while O-018 through O-020 are OPEN. Whether an Owner or Administrator may approve their own discretionary-discount or refund request is OPEN (O-024); do not enable a self-approval path until the Owner decides it. Do not introduce monetary thresholds, delegated approval limits, automatic promotion authority, margin rules, or other operational policies without an explicit Owner decision.
 
@@ -169,7 +169,7 @@ When staff leave:
 - Final detailed permission catalogue and exact default grants per role.
 - Whether and how custom roles may be administered after the Owner approves the governing workflow.
 - Whether an Owner or Administrator may approve their own discretionary-discount or refund request (O-024). Do not enable self-approval until the Owner decides it.
-- The stock-adjustment threshold, measurement basis, variance scope, and whether a Manager approval must be independent of the request, count, or preparation (O-025).
+- The stock-adjustment threshold, measurement basis, and variance scope (O-011). Manager approval independence is resolved by D-035.
 - Any additional dual-approval policy beyond the approved discount, refund, FX, and stock-adjustment rules.
 - Staff invitation, account recovery, and MFA configuration.
 - The exact Drizzle/Supabase connection, RLS policies, and privileged-operation pattern.
