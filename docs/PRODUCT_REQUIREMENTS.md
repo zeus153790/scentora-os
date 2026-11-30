@@ -1,80 +1,49 @@
 # Scentora OS — Product Requirements
 
-**Status:** Draft baseline for Owner review.
+**Status:** Founder-approved product baseline; remaining OPEN items are in `DECISIONS_LOG.md`.  
+**Initial business:** Scentora by Zeus. **Long-term direction:** subscription SaaS for fragrance/decant businesses.
 
-## Objective
-Internal system of record for Scentora by Zeus, covering catalogue, procurement, inventory, decant production, sales, payments, expenses and reporting. Accuracy of stock, money and permissions takes priority over feature count.
+## Vision
+Build a reliable operating system for fragrance retailers and decant sellers: catalogue, sourcing, purchasing, FX, inventory, decant production, POS, social orders, fulfillment, payments, customers, expenses and reporting. Initially serve one Scentora organization; architect the core for independent tenant businesses without redesign.
 
-## Approved business context
-- Decants first; full retail and tester bottles as sourcing allows.
-- Myanmar market; MMK base and customer-facing sales currency.
-- Supplier currencies: USD, THB, SGD, CNY and EUR.
-- Online/social-commerce first, with POS and walk-in support.
-- One business and one location for v1.
-- Internal-only v1; no public storefront or customer portal.
-- Desktop and mobile browser support.
-- Owner may be the only user at launch.
+## Product principles
+Correct stock, liquid volume, packaging, money and permissions before feature count. PostgreSQL is authoritative. Critical rules are server-side, transactional, concurrency-safe, idempotent where retried and audited. Posted financial/inventory events are immutable; corrections use reversals. Preserve historical product, price, discount, FX, cost and bundle snapshots. Every tenant is isolated.
 
-## V1 capabilities
-1. Owner authentication and individual staff accounts when hired.
-2. Roles, granular permissions and audited user-level overrides.
-3. Brands, fragrances, variants, SKUs and MMK price history.
-4. Suppliers, purchase orders, partial receipts and invoice evidence.
-5. Manual FX entry/approval and immutable MMK cost snapshots.
-6. Stock lots, immutable movement ledger, reservations and counts.
-7. Physical bottle tracking, decant-source allocation and remaining ml.
-8. Decant batches, packaging consumption, actual liquid usage, accepted/rejected output and wastage.
-9. POS/social orders with independent order, payment and fulfillment states.
-10. Payments, deposits, COD collection and approved refunds.
-11. Expenses, basic reports and audit history.
-12. Permission-scoped exports.
+## Users
+Owner, Administrator, Manager, Sales Staff, Inventory Staff, Accountant; Fulfillment Staff may be added later. Owner may be sole launch user. Individual accounts only. Future platform operator is separate from tenant roles.
 
-## Core constraints
-- Retail bottles, tester bottles and decants are distinct variants.
-- Packaging, condition and availability are separate dimensions.
-- Purchase orders do not create stock; posted accepted goods receipts do.
-- A bottle allocated to decanting cannot remain available for full-bottle sale.
-- Reservations reduce available stock, not physical on-hand stock.
-- Posted inventory and financial events are immutable; corrections use reversals.
-- Money, FX and ml use exact decimal-safe values, never floating-point as source of truth.
-- Discretionary discounts and all refunds require Owner/Administrator approval.
-- Manager stock-adjustment approvals remain disabled until the Owner configures a threshold and measurement basis.
-- Accountant access is limited to bookkeeping/reconciliation; sensitive customer and commercial data is denied by default.
+## Operating context
+- Myanmar initial market; MMK base/reporting/customer-facing currency.
+- Supplier currencies USD, THB, SGD, CNY, EUR.
+- Channels: Facebook, Messenger, TikTok, Telegram, phone/manual and walk-in/POS.
+- Launch decant sizes exactly 2ML, 5ML, 10ML and 30ML.
+- Scentora segments UAE, Designer, Niche, Ultra-niche are editable internal merchandising categories, not origin/concentration/scent family/gender/quality.
+- Retail, tester and decant variants are distinct.
+- Same fragrance/size with different packaging is a distinct SKU, price, packaging consumption and cost snapshot.
+- Discovery bundles are componentized; component stock and COGS remain traceable.
+- Never invent product, packaging, compatibility, supplier, price, cost or margin data.
 
-## V1 exclusions
-Defer public storefront, customer accounts, loyalty, multi-branch, native apps, courier automation, advanced marketing automation, AI forecasting, automatic FX application and crypto/P2P trading.
+## V1 scope
+Secure Owner/staff access; organization/membership foundation; RBAC/approvals/audit; catalogue/pricing/archive; packaging; suppliers/POs/partial receipts; manual FX approval; stock lots/ledger/reservations/counts/adjustments; physical bottle/liquid tracking; decant batches; POS with mandatory cash sessions; social orders; separate Sales/Orders/Payments/Fulfillment; supplier deposits/partial/multiple payments; COD/remittance/refunds; customers/communications; expenses/reconciliation; role-scoped reports/exports; component bundles. Campaigns draft/preview only until O-018–O-020 approved.
 
-## First-release acceptance
-- Owner can sign in; unauthenticated/inactive users are denied.
-- Retail/tester/decant variants cannot be confused.
-- Goods receipt posting preserves approved FX and cost evidence.
-- Stock reconciles to posted movements.
-- Source bottle allocation prevents double-selling.
-- Decant completion atomically consumes inputs and creates accepted output stock.
-- Sales use historical cost allocations for COGS.
-- Discount, refund and stock-approval rules are enforced server-side.
-- Accountant restrictions are tested through API/server requests and exports.
-- Critical workflows have transaction, authorization, retry and concurrency tests.
-- A clean development database can be built from committed migrations.
+## Approved constraints
+- One main inventory location initially; schema supports multiple.
+- Block negative stock in normal operations.
+- Archive products and suppliers; preserve history.
+- POS cash sessions required: open/close, opening float, movements, expected/count close, variance and audit.
+- Supplier deposits, partial and multiple payments with allocations/outstanding balances.
+- Stock adjustments require independent approval. Manager only within Owner-configured threshold and independent of requester, counter and preparer. Until threshold/basis configured, Owner/Administrator approval required.
+- Confirmed order prices are immutable snapshots; no silent repricing.
+- Reservations default 24 hours from confirmation; Owner configurable; shipped quantities protected.
+- Opened/used decants never resold; returns quarantine pending inspection.
+- Refund based on original paid-price allocation, discounts and prior refunds, not current catalogue price.
+- COD customer collection and courier remittance are separate.
+- Operational sales are distinct from formal accounting revenue recognition.
 
-## Related documents
-See ARCHITECTURE.md, RBAC_SPECIFICATION.md, BUSINESS_WORKFLOWS.md, DATABASE_DESIGN.md, DECANT_COSTING.md, SECURITY_ARCHITECTURE.md, CODEX_GUIDE.md, IMPLEMENTATION_PLAN.md and DECISIONS_LOG.md.
+## Deferred
+Public storefront/customer portal, public signup, subscription billing, plan pricing/trials/usage metering, loyalty, native apps, multi-branch UI, courier API automation, advanced general ledger, automatic FX, crypto/P2P trading, AI forecasting and advanced marketing automation. Tenant ownership/isolation is not deferred.
 
+## Acceptance for first operational release
+Owner sign-in and inactive-user denial; cross-tenant isolation; direct server RBAC tests; catalogue/packaging history; FX-gated atomic receipt; stock ledger/no negative stock; no double bottle allocation; atomic decant completion; POS cash-session enforcement; distinct order/payment/shipment records; supplier payment allocation; independent approvals; clean migrations; security/concurrency/idempotency tests; backup restore; explicit Owner acceptance.
 
----
-
-## Owner-confirmed launch catalogue and commercial requirements
-
-- Launch decant sizes are exactly **2ML, 5ML, 10ML and 30ML**; other decant sizes require a later Owner decision.
-- Scentora merchandising segments are **UAE, Designer, Niche and Ultra-niche**. This is an editable internal business classification, not a universal technical taxonomy or quality ranking; keep it separate from origin, concentration, scent family and gender target.
-- Owner's observation is that UAE and Designer may be the initial volume segments in Myanmar. Treat as a hypothesis to validate with actual sales, not a forecast.
-- The same fragrance and size may have multiple packaging choices (e.g. basic plastic and luxury glass). Each choice is a distinct sellable SKU/variant with its own MMK price, packaging supply consumption and immutable packaging cost snapshot. Configure actual sourced designs and size compatibility; do not invent them.
-- Discovery bundles may combine multiple fragrances and component decant SKUs. A five-fragrance 2ML set is an example, not a fixed composition.
-- Support configurable flash/seasonal campaigns, bundle offers and gifts-with-purchase. Campaign schedules, eligibility, mechanics, limits and audit history are required.
-- Campaign approval/activation, stacking, usage limits and minimum margin remain OPEN. Campaigns must not bypass Owner/Administrator approval for discretionary discounts or silently create negative-margin sales.
-
-- Discovery bundles are composite offers with explicit component SKU/size/quantity lines. Reserve and deduct all components atomically, retain component-level COGS and prevent duplicate deductions.
-- Promotions preserve original price, discount, final price, campaign reference and actor/approval snapshots. Preview revenue, estimated COGS and gross profit; flag incomplete cost data.
-- Until O-018 through O-020 are approved, promotions are draft/preview only; activation and automatic discount application are disabled.
-- Report by segment, fragrance, size, packaging, bundle and campaign subject to role permissions.
-- UAE and Designer are initial assortment priorities; Niche may be selective; Ultra-niche need not have launch stock.
+See Business Workflows, Module Specifications, Database Design, SaaS Multi-Tenancy, RBAC, Approval Workflows and Decisions Log.
