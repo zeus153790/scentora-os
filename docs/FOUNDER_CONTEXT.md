@@ -76,3 +76,7 @@ Use this order when interpreting project direction:
 7. Codex or assistant assumptions and suggestions.
 
 If two authoritative sources conflict, stop and ask the Owner to resolve the conflict. Do not silently choose one. This document provides context; it does not override the Decisions Log or approve an OPEN item.
+
+
+## 8. Long-term product direction (Owner-confirmed)
+Scentora OS starts as an internal system for Scentora by Zeus. The Owner's long-term target is to offer the product to other small decant sellers and larger fragrance shops through a monthly subscription. Tenant isolation and organization ownership are therefore foundational from the first database design. Public registration, subscription billing, plan pricing, trials and platform administration are future scope, not permission to build them during the internal launch. Documentation work on the dedicated branch does not authorize database writes, production deployment or paid services.
