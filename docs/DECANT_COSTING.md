@@ -229,3 +229,10 @@ Until these are approved, the system may capture the required evidence, but it m
 - Bundle COGS is the sum of actual component stock-lot allocations, not an invented average. Bundle discounts affect net sales, not historical component costs.
 - Free samples/gifts still consume stock and incur cost; record them against the order/campaign.
 - Campaign preview may estimate gross profit only when required costs are known; flag incomplete costs. Margin floors and loss-leading policy remain OPEN.
+
+
+## 11. Founder-approved operational additions
+- Supplier payments must support deposits, partial payments and multiple payments. Model each payment separately and allocate it against supplier obligations; preserve unapplied amounts and outstanding balances. Recording a payment must not duplicate purchase cost or inventory value.
+- One main inventory location is used initially, but the database design must support multiple tenant-owned locations in future.
+- Manual FX remains authoritative and immutable after receipt posting. Supplier settlement FX differences must not rewrite historical stock-lot cost.
+- Costing policy OPEN items remain unresolved: shared landed-cost allocation, recoverable tax, source bottle residual value, wastage/fill tolerance, labor/overhead and rounding. Do not claim final margin/profit while required cost inputs are incomplete.
