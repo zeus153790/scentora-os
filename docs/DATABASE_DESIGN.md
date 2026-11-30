@@ -492,3 +492,36 @@ Earn/redeem rules, refunds, expiry, and exclusions must be specified in business
 - Add conceptual promotions, eligibility, redemption and applied-promotion snapshot entities. Record status, schedule, eligible products/segments, mechanics, limits, actor/approver and audit timestamps.
 - Until O-018 through O-020 are approved, promotions are draft/preview only; activation/redemption disabled server-side. Campaigns cannot bypass Owner/Admin approval for discretionary discounts. Preserve original price, discount, final price and campaign reference.
 - Preserve sale-time segment, size, packaging, bundle composition and campaign snapshots for authorized reporting; Accountant remains restricted.
+
+
+---
+
+## Founder-approved SaaS and operations addendum — 30 November 2026
+
+This addendum supersedes any earlier single-business/single-location assumption above. The first tenant is Scentora by Zeus, but all tenant-owned entities must be organization-scoped from the first schema. One main location is used initially; the model supports multiple locations later.
+
+### Additional logical entities
+- organizations, organization_members, organization_settings and tenant-scoped locations.
+- supplier_payments and supplier_payment_allocations for deposits, partial payments and multiple payments.
+- cash_registers, cash_sessions, cash_session_movements and immutable close/reconciliation events.
+- order_revisions, shipment/partial-fulfillment records, delivery_attempts, complaint/return inspection and replacement links.
+- payment_evidence/verification events, payment allocations, COD collection and separate courier remittance.
+- audit/idempotency/file metadata and notification outbox records must carry tenant context.
+
+### Tenant integrity
+Tenant-owned rows carry organization_id. Tenant-local unique keys include organization_id. Use composite foreign keys where practical to prevent cross-tenant references. Apply tenant context to joins, nested records, storage, exports, reports, jobs and caches. RLS and grants are reviewed together. Do not assume a direct Drizzle connection inherits Supabase Auth JWT identity; O-013 remains a proof gate. No unrestricted service_role/postgres runtime path.
+
+### Additional approved invariants
+- POS cash sessions are mandatory; cash activity requires an open session and close records expected/count/variance.
+- Negative stock is blocked in normal operations.
+- Product and supplier master records are archived, not deleted.
+- Supplier deposits/partial/multiple payments are separate transactions allocated to supplier obligations; payment does not create inventory cost a second time.
+- Stock adjustment requester, counter, preparer and approver are independent. Manager approval only within Owner-configured threshold; until threshold/basis configured, Owner/Admin approval.
+- Multiple shipments per order; shipment quantity cannot exceed unshipped order quantity; dispatch and stock deduction are atomic.
+- Order confirmed price snapshots are immutable; edits require reason/history and atomic reservation changes.
+- Refund cap uses original paid allocation, discounts and previous refunds; not current catalogue price.
+- COD customer collection and courier remittance are distinct records.
+- Return starts in quarantine pending inspection; opened/used decants are never resold.
+- All tenant-bound files, reports, jobs and exports must enforce tenant access, not merely tenant-prefixed paths.
+
+This is a logical extension only. It is not executable SQL; O-013 and module-level migration review remain mandatory.

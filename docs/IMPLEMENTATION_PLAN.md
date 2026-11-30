@@ -1,55 +1,49 @@
 # Scentora OS — Implementation Plan
 
-**Approach:** small, tested vertical slices in a modular monolith. The sequence below is the sole operative phase plan. Earlier requirements have been retained in the relevant phase exits and release gates; they are not a second phase sequence.
+**Strategy:** foundation/security first, then dependency-ordered vertical slices. This is the sole operative sequence.
 
-## Operative staged delivery plan
+## Phase 0 — Documentation and technical readiness
+Reconcile approved decisions/docs; inspect repo/environment read-only; choose isolated proof target; prove Drizzle/Postgres connection, pooling, runtime role, tenant context and RLS/grants; define environments/secrets. Do not modify existing `scentora-os-dev` without explicit Owner approval.
+**Exit:** Owner approves docs; O-013 proof passes; isolated migration/test workflow verified; no conflict blocks foundation.
 
-### Phase 0 — Specification and environment readiness
-Align approved decisions and open items. Verify local development, Supabase development, Vercel preview and GitHub workflow. Prove Drizzle connection/pooler and RLS/server authorization with non-production data. Production uses a separate Supabase project. Document secrets, backup and rollback.
+## Phase 1 — Secure foundation
+Next.js/TypeScript scaffold; lint/format/typecheck/tests; env validation; Supabase Auth; Owner bootstrap; profiles; organizations/membership/tenant context; RBAC; audit; idempotency; responsive shell; foundational RLS/grants.
+**Exit:** Owner login; inactive/unauthenticated denial; tenant isolation tests; no public staff signup; direct server authorization; reproducible migrations; secrets server-only.
 
-### Phase 1 — Foundation
-Next.js/TypeScript skeleton, lint/format/typecheck/test setup, environment validation, responsive shell, Supabase Auth, Owner bootstrap, profiles, RBAC, permission resolution and audit.
-**Exit:** Owner sign-in, inactive/unauthenticated denial, no public staff registration, server-side permission tests, secrets server-only.
+## Phase 2 — Organization settings, catalogue and packaging
+Settings, currency/timezone, one main location (multi-location schema), brands/fragrances/attributes/segments/variants/SKUs/prices/archive, packaging supplies/designs/compatibility.
+**Exit:** 2/5/10/30ML only; retail/tester/decant distinct; archive preserves history; price snapshots stable.
 
-### Phase 2 — Catalogue, packaging and pricing
-Brands, fragrances, segments, technical attributes, variants, four decant sizes, retail/tester bottles, packaging supplies, packaging-specific decant SKUs and price history.
-**Exit:** unsupported sizes rejected; same fragrance/size can have multiple packaging SKUs; packaging supply/cost linked; retail/tester distinction and price history retained.
+## Phase 3 — Suppliers, purchasing, FX and receiving
+Suppliers, POs, invoices, partial receipts, manual FX proposal/approval, obligations, supplier deposits/partial/multiple payment allocations, stock-lot posting.
+**Exit:** PO creates no stock; FX pending blocks; accepted quantities post once; supplier balances reconcile. Final landed cost waits O-001/O-002; direct receipts wait O-017.
 
-### Phase 3 — Procurement, FX and receiving
-Suppliers, purchase orders, partial receipts, invoice evidence, manual FX proposal/approval, accepted/rejected quantities and stock-lot posting.
-**Exit:** PO alone creates no stock; pending FX blocks posting; accepted stock traceable; posting atomic/idempotent. Landed-cost posting blocked until O-001/O-002 resolved.
+## Phase 4 — Inventory and bottle tracking
+Ledger, lots, single active location, reservations, counts, adjustments, physical bottle identity/allocation/ml.
+**Exit:** ledger reconciles; negative stock impossible; concurrency reservation tests pass; no bottle double allocation; until threshold set Owner/Admin only.
 
-### Phase 4 — Inventory and bottle tracking
-Movement ledger, lots, physical bottle identities, remaining ml, source-bottle allocation, reservations, stock counts and adjustment approvals.
-**Exit:** ledger reconciles; no double sale/decant allocation; reservation concurrency tests pass; until threshold is configured, all adjustments require Owner/Admin.
+## Phase 5 — Decant production and costing
+Batches, actual liquid/packaging inputs, accepted/rejected outputs, wastage and cost trace.
+**Exit:** atomic/idempotent completion; only accepted units sellable. Costing blocked where O-003–O-006 affect correctness.
 
-### Phase 5 — Decant production and costing
-Batches, liquid/packaging inputs, actual ml, accepted/rejected output, wastage and cost allocation.
-**Exit:** only four sizes; actual liquid/packaging consumption; only accepted units sellable; atomic/idempotent completion. Incomplete costs cannot be represented as final profit.
+## Phase 6 — POS and Sales
+Mandatory cash sessions, drawer movements, closing reconciliation, sale snapshots, stock/payment linkage.
+**Exit:** cash sale requires open session; close records expected/count/variance; posting atomic/idempotent. Variance approval details O-026.
 
-### Phase 6 — Discovery bundles
-Component recipes, availability, reservation, sale, cancellation, refund traceability and COGS.
-**Exit:** mixed-fragrance bundle consumes exact component SKUs/lots atomically; shortage prevents partial reservation/sale; retries cannot double-consume. Pre-packed bundle stock disabled pending O-021.
+## Phase 7 — Orders, Payments and Fulfillment
+Social orders, reservation/edit history, partial shipments, evidence/verification, COD/remittance, refund, complaint/return/quarantine/replacement.
+**Exit:** order/payment/shipment states independent; approved rules and separation enforced; refund cap; concurrency/idempotency. Reservation edge details O-008.
 
-### Phase 7 — POS, orders, payments and refunds
-POS/social channels, order lifecycle, reservations, payments, COD, discount approval, refunds and fulfillment.
-**Exit:** order/payment/fulfillment states independent; every discretionary discount and refund requires Owner/Admin approval; COGS uses historical allocations.
+## Phase 8 — Customers, Expenses and Finance
+Customer profiles/communications/privacy; expenses and operational reconciliation.
+**Exit:** Accountant scope/export tests; expense posting waits O-010; formal accounting recognition O-027.
 
-### Phase 8 — Expenses and reporting
-Expenses, aggregate finance reports, segment/size/packaging/bundle analysis, role-scoped views and audited exports.
-**Exit:** revenue, COGS, gross profit and operating expenses separated; Accountant restrictions tested through direct server requests and exports.
+## Phase 9 — Bundles and Promotions
+Component bundle definitions, snapshots, availability and COGS; campaign draft/preview.
+**Exit:** component atomicity; prepacked stock disabled O-021; activation/auto-apply disabled until O-018–020 approved.
 
-### Phase 9 — Promotions (after policy approval)
-Campaign creation, approval/activation, eligibility, stacking, limits, price snapshots and margin safeguards.
-**Exit:** O-018 to O-020 approved; discount-policy bypass impossible; calculations and schedule boundaries tested.
+## Phase 10 — Reporting and operational hardening
+Dashboards, role-scoped reports/exports, performance, accessibility, monitoring, security scans, backup restore, data-import rehearsal, training and SaaS architecture review.
+**Exit:** all release gates pass, Owner accepts, production DB isolated, explicit production deploy approval.
 
-### Phase 10 — Operational hardening and launch readiness
-Responsive usability, performance, monitoring, backup/restore rehearsal, audit, security/dependency scans, data-import rehearsal, staff training and Owner acceptance.
-**Exit:** production release gates pass; production deployment requires explicit Owner approval.
-
-## Release gates
-
-No production release until clean migration tests, authentication/authorization tests, inventory/financial transaction tests, concurrency/idempotency tests, backup/restore test, audit verification, secrets/dependency checks, production-environment isolation, and Owner acceptance are complete.
-
-## Standard phase gate
-Codex states scope/assumptions; Owner approves policy-affecting assumptions; implement one vertical slice; run relevant tests; review migration/diff; demonstrate success/failure paths; update docs; Owner accepts before next phase.
+Every phase: state scope/dependencies/OPEN items; Owner approves assumptions; implement one vertical slice; test success/denial/failure/retry/concurrency; review migration/diff; update docs; demonstrate; Owner accepts before next phase. No production data/migration, paid service, external integration, DNS change or production deployment without explicit approval.

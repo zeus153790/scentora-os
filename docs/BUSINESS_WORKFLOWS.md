@@ -82,3 +82,18 @@ Retries must not duplicate receipts, sales, payments or batches. Concurrent rese
 - Preview expected net sales, estimated COGS and gross profit; flag incomplete costs. Numerical margin floor is not approved.
 - Campaign approval/activation, stacking and usage limits are OPEN (O-018 to O-020). Until approved, draft/preview only; no production activation or automatic application. Campaigns cannot bypass Owner/Admin discretionary-discount approval.
 - Reports by segment, size, packaging, bundle and campaign remain subject to Accountant restrictions.
+
+
+---
+
+## Founder-approved additional operational rules — 30 November 2026
+
+- **Cash sessions:** Required for POS. Staff open and close sessions; record opening float, all drawer movements, expected close, counted close, variance, reason and actor. Detailed variance approval/denomination policy remains OPEN (O-026).
+- **Locations:** One main location initially; database and inventory services must support multiple locations later.
+- **Negative stock:** Block in normal operations, enforced server-side and transactionally.
+- **Archival:** Archive products and suppliers; preserve historical references and transactions.
+- **Supplier payments:** Support deposits, partial payments and multiple payments, each separately recorded and allocated to supplier obligations. Do not double-count acquisition cost.
+- **Stock adjustment approval:** Requester, counter, preparer and approver are independent. Manager may approve within Owner-configured threshold only. Until threshold/basis configured, Owner/Administrator approval is required.
+- **SaaS direction:** The first tenant is Scentora by Zeus. Future independent fragrance/decant businesses may subscribe monthly. Tenant isolation is foundational; public signup/billing remains deferred.
+
+All prior Sales & Orders decisions remain active. See SAAS_MULTI_TENANCY.md, APPROVAL_WORKFLOWS.md and DECISIONS_LOG.md.

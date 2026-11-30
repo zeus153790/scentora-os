@@ -109,3 +109,14 @@ The following require technical validation during implementation and must not be
 - The remaining operational, privacy, costing, promotion, payment, packaging, bundle, pricing, and approval-workflow decisions recorded as O-001 through O-025 in `DECISIONS_LOG.md`.
 
 Do not treat this architecture document as permission to resolve these items by implementation assumption.
+
+
+---
+
+## Founder-approved SaaS and final priority addendum — 30 November 2026
+
+Scentora OS is internal-first for Scentora by Zeus but must be tenant-ready for future monthly subscribers (small decant sellers and larger fragrance shops). This supersedes any statement above implying permanent single-business architecture. One main location initially; multiple locations supported by the data model.
+
+Mandatory organization context applies to every tenant-owned record and all files, reports, exports, jobs and caches. See SAAS_MULTI_TENANCY.md. O-013 must prove Drizzle connection, pooler, runtime DB role and RLS/grants in an isolated environment. No writes to existing scentora-os-dev without explicit Owner approval.
+
+Founder priorities: foundation/security first; then dependency order. POS cash sessions required; negative stock blocked; products/suppliers archived; supplier deposits/partial/multiple payments supported; independent stock adjustment approvals with Manager within Owner-configured threshold only. Existing order, shipment, payment, COD, return and refund decisions are consolidated in BUSINESS_WORKFLOWS.md and APPROVAL_WORKFLOWS.md.

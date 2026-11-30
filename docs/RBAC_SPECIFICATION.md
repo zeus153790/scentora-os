@@ -175,3 +175,23 @@ When staff leave:
 - The exact Drizzle/Supabase connection, RLS policies, and privileged-operation pattern.
 
 Record any Owner decision in `DECISIONS_LOG.md`, update affected specifications, and test it before implementation.
+
+
+---
+
+## Founder-approved tenant and separation-of-duties addendum — 30 November 2026
+
+### Tenant scope
+All role assignments, permission overrides, staff memberships and business resources are scoped to organization_id. A user may eventually belong to multiple organizations; permissions are resolved within the selected, server-verified active membership. Platform SaaS operators are separate from tenant roles and have no implicit access to tenant business records.
+
+### Confirmed approval rules
+- POS cash sessions are mandatory; session opening/closing and cash movement permissions are distinct.
+- Stock adjustment requester, counter, preparer and approver must be independent. Manager may approve only within an Owner-configured threshold. Until threshold and measurement basis exist, Owner/Administrator approval is required. Above threshold Owner/Admin.
+- Supplier payment recording/allocation is separate from approval policy; do not invent an approval threshold.
+- Partial shipment/dispatch is restricted to Manager, Administrator and Owner.
+- Complaint/return authorization is Manager-led; Administrator/Owner may also authorize. Any refund remains Owner/Admin approval.
+- Sales Staff, Manager, Administrator and Owner may verify payment evidence under the selected initial policy. Verification is not settlement or refund approval.
+- COD remittance is recorded by staff and reviewed/approved by Manager/Admin/Owner.
+- Sensitive requester cannot approve own request. No independent approver means pending, not bypass.
+
+O-025 is resolved by the independence rule. O-014 is resolved: cash sessions required. Numeric stock threshold remains OPEN (O-011). O-024 does not authorize self-approval; default remains prohibited.

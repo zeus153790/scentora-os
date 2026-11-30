@@ -221,3 +221,23 @@ Until these decisions and the implementation plan are reviewed, this document is
 - Promotion draft, preview, approval, activation and redemption must be separately permissioned and audited. Until O-018 through O-020 are resolved, activation/redemption endpoints remain disabled server-side.
 - Every applied discount retains approval or approved campaign reference and immutable price snapshot. Campaigns cannot bypass Owner/Admin discretionary-discount approval.
 - Segment, SKU, packaging, bundle and campaign analytics remain subject to Accountant restrictions.
+
+
+---
+
+## Founder-approved SaaS and approval addendum — 30 November 2026
+
+### Multi-tenant isolation
+Scentora OS must support future independent business tenants. The shared-schema organization_id model is the current design direction, conditional on O-013 proof. Every tenant-owned record, nested resource, file, report, export, cache and background job must use server-verified organization membership. A guessed UUID or client-supplied organization ID never grants access. Cross-tenant foreign keys must be rejected. Test tenant A against tenant B for all CRUD and export paths.
+
+### Approval separation
+The Owner approved strict requester/approver separation for sensitive actions wherever practical. No self-approval fallback is permitted. Stock adjustment approver must differ from requester, counter and preparer. If no independent approver exists, leave request pending. Manager may approve only within Owner-configured threshold; until configured, Owner/Admin only. Discretionary discounts and all refunds require Owner/Admin approval.
+
+### POS and supplier safeguards
+Cash sessions are required. Opening, drawer movements, expected close, counted close and variance must be auditable. Supplier deposits/partial/multiple payments require immutable allocations and reconciliation. Payment verification evidence, settlement and COD courier remittance must remain distinct.
+
+### MFA and residual risk
+MFA is optional for staff initially; design for later enforcement and encourage Owner/Admin enrollment. O-012 must define recovery/session revocation before production. Screenshot payment evidence is accepted by Owner policy but is not independent settlement proof; preserve duplicate detection, reference, verifier, timestamp, dispute and escalation controls.
+
+### Current production gate
+Strong security is a design target, not a certification. O-013 proof, tenant tests, RLS/grant tests, security test suite, backup restore and explicit Owner acceptance remain required.

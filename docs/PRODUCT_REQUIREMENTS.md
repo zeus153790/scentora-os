@@ -78,3 +78,14 @@ See ARCHITECTURE.md, RBAC_SPECIFICATION.md, BUSINESS_WORKFLOWS.md, DATABASE_DESI
 - Until O-018 through O-020 are approved, promotions are draft/preview only; activation and automatic discount application are disabled.
 - Report by segment, fragrance, size, packaging, bundle and campaign subject to role permissions.
 - UAE and Designer are initial assortment priorities; Niche may be selective; Ultra-niche need not have launch stock.
+
+
+---
+
+## Founder-approved SaaS direction and additional controls — 30 November 2026
+
+The long-term target is a monthly subscription product for other small decant sellers and larger fragrance shops. Scentora by Zeus is the first tenant. Tenant isolation is a foundation requirement; public signup, onboarding, subscription billing, pricing plans, trials and usage metering remain deferred.
+
+Additional confirmed launch rules: POS cash sessions required; one main location initially with multi-location-ready schema; negative stock blocked; product/supplier records archived; supplier deposits/partial/multiple payments supported; stock adjustments independently approved, with Manager only within Owner-configured threshold and independent of requester/counter/preparer. Until threshold/basis is configured, Owner/Admin approval is required.
+
+The Owner's Sales & Orders decisions are captured in BUSINESS_WORKFLOWS.md: immutable confirmed prices, reasoned order revisions, partial shipments, 24-hour default reservations, screenshot evidence accepted with fraud controls, COD collection/remittance separation, inspection-first returns, opened decants never resold, original-paid-allocation refunds, and operational sales distinct from formal accounting revenue recognition.
