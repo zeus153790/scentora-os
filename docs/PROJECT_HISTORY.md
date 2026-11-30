@@ -112,3 +112,7 @@ Other unresolved items—including landed-cost allocation, tax treatment, bottle
 ## 11. How to use this history
 
 Use this document to understand why Scentora OS exists and how the business is intended to operate. For current rules, check `DECISIONS_LOG.md` and the relevant current specification. When the Owner changes direction, update the Decisions Log and affected specifications; then revise this history if the long-term business context has materially changed.
+
+
+## 12. Owner-confirmed SaaS direction (30 November 2026)
+The Owner clarified that Scentora OS is intended to become a product that may be offered by monthly subscription to other small decant sellers and larger fragrance shops. Scentora by Zeus remains the first internal tenant. The application and database must therefore be tenant-ready from the foundation, including tenant-scoped users, roles, records, files, reports and audit events. Public onboarding, subscription billing, plan pricing, usage metering and platform support console remain deferred until the internal system is proven. This direction is approved in the current Decisions Log; it supersedes any earlier implication that the product is permanently single-business.
