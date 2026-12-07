@@ -71,6 +71,22 @@ web_modules/
 !.env.example
 .local/
 
+# Credentials, private certificates, and local database state. Public CA
+# certificates that are intentionally version-controlled remain explicit files
+# and must never be replaced with private client or server credentials.
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials/
+secrets/
+*.sqlite
+*.sqlite3
+*.db
+postgres-data/
+
 # Operating-system and local deployment metadata
 .DS_Store
 .vercel/
