@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { createServer } from "node:net";
 
 const databaseSuperuser = "scentora_test_admin";
-const databaseName = "scentora_access_test";
+const databaseName = "scentora_app_local";
 const dataDirectory = mkdtempSync(join(tmpdir(), "scentora-os-postgres-"));
 const port = await findAvailablePort();
 const databaseUrl = `postgresql://${databaseSuperuser}@127.0.0.1:${port}/${databaseName}`;
@@ -47,6 +47,9 @@ try {
       "node_modules/vitest/vitest.mjs",
       "run",
       "src/modules/access/infrastructure/database/access-foundation.integration.test.ts",
+      "src/modules/access/infrastructure/database/local-application-runtime.integration.test.ts",
+      "src/modules/catalog/infrastructure/database/catalog-foundation.integration.test.ts",
+      "--no-file-parallelism",
     ],
     { TEST_DATABASE_URL: databaseUrl },
   );

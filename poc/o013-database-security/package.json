@@ -1,0 +1,37 @@
+{
+  "name": "@scentora/o013-database-security-poc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9 <26"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/config.test.ts tests/auth.test.ts tests/pool.test.ts tests/runtime-role.test.ts tests/data-api-policy.test.ts tests/s15-preview.test.ts tests/synthetic-fixtures.test.ts",
+    "test:integration": "vitest run tests/security.integration.test.ts",
+    "poc:provision-local": "tsx --env-file=.env scripts/provision-local.ts",
+    "poc:migrate": "tsx --env-file=.env scripts/migrate.ts",
+    "poc:migrate:data-api-policy": "tsx --env-file=.env scripts/migrate-data-api-policy.ts",
+    "poc:reset": "tsx --env-file=.env scripts/reset.ts",
+    "poc:pooler-smoke": "tsx --env-file=.env scripts/pooler-smoke.ts",
+    "poc:data-api-smoke": "tsx --env-file=.env scripts/data-api-smoke.ts",
+    "poc:verify-data-api-jwt": "tsx --env-file=.env scripts/verify-data-api-jwt.ts",
+    "poc:s15-preview-lifecycle": "tsx --env-file=.env scripts/s15-preview-lifecycle.ts",
+    "poc:cleanup-local": "tsx --env-file=.env scripts/cleanup-local.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.93.3",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}

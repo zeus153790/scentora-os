@@ -54,6 +54,24 @@ describe("resolveTenantContext", () => {
     ).toThrow(TenantContextError);
   });
 
+  it("denies a revoked membership even if its status remains active", () => {
+    expect(() =>
+      resolveTenantContext({
+        actorId: "user-a",
+        memberships: [
+          {
+            organizationId: "org-a",
+            revokedAt: new Date("2026-11-01T00:00:00.000Z"),
+            status: "active",
+            userId: "user-a",
+          },
+        ],
+        now,
+        requestedOrganizationId: "org-a",
+      }),
+    ).toThrow(TenantContextError);
+  });
+
   it("protects the final active Owner from removal", () => {
     expect(() =>
       assertLastOwnerIsPreserved({

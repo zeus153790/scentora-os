@@ -69,6 +69,7 @@ web_modules/
 .env
 .env.*
 !.env.example
+.local/
 
 # Operating-system and local deployment metadata
 .DS_Store
@@ -159,3 +160,4 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+.vercel

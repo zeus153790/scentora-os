@@ -5,6 +5,7 @@ export interface TrustedMembership {
   readonly status: MembershipStatus;
   readonly userId: string;
   readonly expiresAt?: Date;
+  readonly revokedAt?: Date;
 }
 
 export interface TenantContext {
@@ -61,6 +62,7 @@ export function assertLastOwnerIsPreserved(input: {
 function isMembershipActive(membership: TrustedMembership, now: Date): boolean {
   return (
     membership.status === "active" &&
+    membership.revokedAt === undefined &&
     (membership.expiresAt === undefined || membership.expiresAt > now)
   );
 }

@@ -3,7 +3,13 @@
 import { PreferenceControls } from "@/components/app-shell/preference-controls";
 import { useLocale } from "@/components/providers/locale-provider";
 
-export function AppShell({ children }: Readonly<React.PropsWithChildren>) {
+interface AppShellProps extends React.PropsWithChildren {
+  readonly eyebrow?: string;
+  readonly heading?: string;
+  readonly navigation?: React.ReactNode;
+}
+
+export function AppShell({ children, eyebrow, heading, navigation }: Readonly<AppShellProps>) {
   const { t } = useLocale();
 
   return (
@@ -20,22 +26,26 @@ export function AppShell({ children }: Readonly<React.PropsWithChildren>) {
         </div>
 
         <nav aria-label={t("navigation.label")} className="app-navigation">
-          <a aria-current="page" href="#foundation">
-            <span aria-hidden="true">◇</span>
-            {t("navigation.foundation")}
-          </a>
-          <a href="#status">
-            <span aria-hidden="true">○</span>
-            {t("navigation.status")}
-          </a>
+          {navigation ?? (
+            <>
+              <a aria-current="page" href="#foundation">
+                <span aria-hidden="true">◇</span>
+                {t("navigation.foundation")}
+              </a>
+              <a href="#status">
+                <span aria-hidden="true">○</span>
+                {t("navigation.status")}
+              </a>
+            </>
+          )}
         </nav>
       </aside>
 
       <div className="app-main-column">
         <header className="app-topbar">
           <div>
-            <p className="eyebrow">{t("app.name")}</p>
-            <h1>{t("app.status")}</h1>
+            <p className="eyebrow">{eyebrow ?? t("app.name")}</p>
+            <h1>{heading ?? t("app.status")}</h1>
           </div>
           <PreferenceControls />
         </header>

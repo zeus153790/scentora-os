@@ -55,7 +55,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/auth/callback"],
+  matcher: ["/app/:path*", "/auth/callback", "/setup"],
 };
 
 function copyAuthResponse(source: NextResponse, destination: NextResponse): void {

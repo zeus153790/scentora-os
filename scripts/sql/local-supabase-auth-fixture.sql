@@ -1,13 +1,13 @@
 -- Local-only test fixture. It emulates only the auth objects required by the
 -- migration and never targets an external Supabase project.
 
-CREATE SCHEMA auth;
+CREATE SCHEMA IF NOT EXISTS auth;
 
-CREATE TABLE auth.users (
+CREATE TABLE IF NOT EXISTS auth.users (
   id uuid PRIMARY KEY
 );
 
-CREATE FUNCTION auth.uid()
+CREATE OR REPLACE FUNCTION auth.uid()
 RETURNS uuid
 LANGUAGE sql
 STABLE
