@@ -100,7 +100,7 @@ The following role structure and owner decisions are approved for v1. Permission
 
 - **Discounts:** discretionary discounts require an explicit approval by Owner or Administrator before they are committed to the order/sale. No percentage or amount allowance is delegated to Sales Staff or Manager in v1. Any automatically configured promotion must be separately defined and audited; it must not be used to bypass the approval workflow.
 - **Refunds:** every refund requires Owner or Administrator approval, regardless of amount. Manager and other staff may submit a refund request and view only the information required to process their task; they cannot approve or post it.
-- **Stock adjustments:** Inventory Staff may submit a reasoned adjustment request with count evidence. Manager approval is disabled until the Owner configures a threshold and measurement basis. Once configured, Manager may approve eligible within-threshold adjustments; whether the Manager must be independent of the request, count, or preparation is OPEN (O-025). Owner or Administrator approval is required above the threshold. Thresholds must support a defined quantity/value basis and applicable variance scope; do not invent a default monetary or quantity limit.
+- **Stock adjustments:** Inventory Staff may submit a reasoned adjustment request with count evidence. Manager approval is disabled until the Owner configures a threshold and measurement basis. Once configured, Manager may approve eligible within-threshold adjustments only when independent of requester, counter, and preparer (D-035). Owner or Administrator approval is required above the threshold. Thresholds must support a defined quantity/value basis and applicable variance scope; do not invent a default monetary or quantity limit.
 - **FX:** retain the approved FX rule: Owner/Administrator may enter and approve; Manager may enter proposals only; all other staff are view-only. A pending required FX approval blocks goods receipt posting.
 
 ### Accountant — restricted financial access
@@ -460,7 +460,7 @@ The logical model deliberately leaves these decisions open; resolve them in busi
 6. Define whether one production batch can use multiple source bottles (initial design assumes one primary source bottle; multi-source can be modeled with multiple inputs if required).
 7. Define reservation expiry and cancellation policy.
 8. Define payment method list, COD settlement, deposits, and refund limits.
-9. Stock-adjustment threshold amount/basis and whether Manager approval must be independent of the request, count, or preparation remain OPEN. Discount and refund approval authority is Owner/Administrator only, while whether an Owner or Administrator may approve their own request remains OPEN (O-024).
+9. Stock-adjustment threshold amount/basis remains OPEN (O-011); Manager approval must be independent of requester, counter, and preparer (D-035). Discount and refund approval authority is Owner/Administrator only, while whether an Owner or Administrator may approve their own request remains OPEN (O-024).
 10. Confirm customer data retention and privacy requirements.
 11. Finalize exact RLS policies and Drizzle connection model before exposing any database tables to the application.
 12. Confirm whether cash drawer sessions are needed in the first POS release.

@@ -22,6 +22,7 @@ OPEN means do not invent a rule. Stop on conflicts and ask the Owner. Update aff
 - Product/business: Founder Context, Project History, Product Requirements, Business Workflows, Module Specifications, Decisions Log.
 - Architecture/controls: Architecture, SaaS Multi-Tenancy, Database Design, Security Architecture, Threat Model, RBAC, Approval Workflows, Decant Costing.
 - Delivery: Implementation Plan, Testing Strategy, Deployment Guide, Codex Guide.
+- Implementation runbooks: `DATABASE_FOUNDATION_RUNBOOK.md` documents the committed access/catalogue schema migrations, local-only browser setup, restricted loopback runtime, and the O-013 gate. `O013_ARCHITECTURE_COMPARISON.md`, `O013_DECISION_RECOMMENDATION.md`, `O013_SECURITY_TEST_MATRIX.md`, and `O013_POC_RESULTS.md` record the provisional database-access decision and evidence; they do not close O-013.
 
 Every Codex task begins with Founder Context, this README, Foundation Blueprint, Decisions Log, Product Requirements, Architecture, SaaS Multi-Tenancy, RBAC, Security, Implementation Plan and Codex Guide. Read relevant domain specifications before changing a module.
 

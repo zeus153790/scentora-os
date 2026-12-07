@@ -106,9 +106,17 @@ The following require technical validation during implementation and must not be
 - RLS policy strategy for each table and the chosen server-side database access path.
 - Whether any critical operations need PostgreSQL functions in addition to application transactions.
 - Backup/restore plan and production operational limits for the selected Supabase plan.
-- The remaining operational, privacy, costing, promotion, payment, packaging, bundle, pricing, and approval-workflow decisions recorded as O-001 through O-025 in `DECISIONS_LOG.md`.
+- The remaining operational, privacy, costing, promotion, payment, packaging, bundle, pricing, and approval-workflow decisions recorded as OPEN in `DECISIONS_LOG.md`.
 
 Do not treat this architecture document as permission to resolve these items by implementation assumption.
+
+## 10. Phase 1 foundation implementation status
+
+The initial application scaffold now provides a Next.js App Router/TypeScript project with strict static checks, formatting, unit tests, centralized server-side environment parsing, baseline response-security headers, a responsive application shell, and centralized English/Myanmar plus Light/Dark/System preference infrastructure.
+
+The access foundation contains pure, tested server-domain contracts for active-account denial, combined role grants, direct ALLOW/DENY precedence, trusted organization selection, transactional initial-Owner bootstrap planning, and last-Owner protection. The request-scoped Supabase SSR client, request proxy, and authenticated-actor helper are server-only. They do not make the browser responsible for identity or permissions.
+
+The committed Drizzle migration foundation defines organization, profile, membership, RBAC, audit, and idempotency tables with UUID keys, tenant-aware foreign keys, RLS/default-deny policies, and Data API grants limited to member self-read/context discovery. The local-only catalogue migrations add tenant-scoped brands, categories, fragrances, variants and MMK price-history records with composite tenant foreign keys, approved launch-decant database constraints, archive preservation, audit writes, and default-deny RLS/grants. `0003_local_application_runtime.sql` adds a deliberately loopback-only direct PostgreSQL adapter: a restricted login role can enter a NOLOGIN runtime role only through an explicit transaction that installs actor and organization context with `SET LOCAL`. Server-side Supabase Auth verification and database membership/RBAC resolution remain the primary enforcement layer; direct connection identity is not claimed to inherit a Supabase JWT. Browser catalogue writes are validated server actions and are backed by the same transaction/audit path. These flows are verified only in a local PostgreSQL environment and require a new isolated local Auth project; they have not been applied to Supabase, `scentora-os-dev`, or production. O-013's isolated authenticated Data API/JWT and S-15 Vercel Preview evidence passed, but O-013 remains OPEN pending Founder review and explicit closure. It is still required before any Supabase-hosted/Vercel direct runtime adapter or application Data API exposure. See `DATABASE_FOUNDATION_RUNBOOK.md`, `O013_POC_RESULTS.md`, and `O013_DECISION_RECOMMENDATION.md`.
 
 
 ---
