@@ -4,7 +4,7 @@
 
 ## Scope completed locally
 
-- Created an isolated TypeScript/Drizzle/`pg` PoC under `poc/o013-database-security`.
+- Created an isolated TypeScript/Drizzle/`pg` PoC under `verification/o013-database-security`.
 - Added a minimal organization A/B schema, active/inactive memberships, tenant records, audit records, explicit no-`BYPASSRLS` roles, grants, RLS policies, migration/reset/cleanup scripts, and automated tests.
 - Added Zod validation for untrusted configuration and request/tenant identifiers.
 - Added a Supabase Auth verifier adapter for the server boundary; it is not configured or invoked without environment values.

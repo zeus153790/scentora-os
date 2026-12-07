@@ -1,9 +1,5 @@
 .next
 coverage
-docs/
 node_modules
 npm-debug.log*
 package-lock.json
-poc/
-README.md
-supabase/

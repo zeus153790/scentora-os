@@ -27,7 +27,7 @@ No secret is stored in this directory. `.env` is ignored by the repository-wide 
 Requirements: Node 20–25, npm, PostgreSQL 16+, and a local PostgreSQL administrator credential capable of creating the isolated database and no-login proof roles. The administrator credential remains in local `.env` only.
 
 ```sh
-cd poc/o013-database-security
+cd verification/o013-database-security
 npm install
 cp .env.example .env
 # Set POC_ADMIN_DATABASE_URL to the local `scentora_o013_poc` database,
