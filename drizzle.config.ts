@@ -11,7 +11,7 @@ export default defineConfig({
     url: databaseUrl,
   },
   dialect: "postgresql",
-  out: "./drizzle",
+  out: "./database/migrations",
   schema: "./src/lib/database/schema.ts",
   strict: true,
   verbose: true,

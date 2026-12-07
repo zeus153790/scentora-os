@@ -70,6 +70,7 @@ web_modules/
 .env.*
 !.env.example
 .local/
+AGENTS.md
 
 # Credentials, private certificates, and local database state. Public CA
 # certificates that are intentionally version-controlled remain explicit files

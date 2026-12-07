@@ -4,6 +4,7 @@ docs/
 node_modules
 npm-debug.log*
 package-lock.json
-poc/
+# The isolated O-013 harness has its own package and verification tooling.
+verification/
 README.md
 supabase/

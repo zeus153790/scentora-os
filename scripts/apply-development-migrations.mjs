@@ -7,6 +7,7 @@ import { join } from "node:path";
 const developmentProjectRef = "gmgvcugigtvvbtjserzq";
 const requiredConfirmation = "--confirm-scentora-os-dev";
 const projectRoot = process.cwd();
+const migrationsDirectory = join(projectRoot, "database", "migrations");
 
 if (!process.argv.includes(requiredConfirmation)) {
   throw new Error(
@@ -24,7 +25,7 @@ if (linkedProjectRef !== developmentProjectRef) {
 }
 
 const journal = JSON.parse(
-  readFileSync(join(projectRoot, "drizzle", "meta", "_journal.json"), "utf8"),
+  readFileSync(join(migrationsDirectory, "meta", "_journal.json"), "utf8"),
 );
 const trackingState = getMigrationTrackingState();
 
@@ -42,7 +43,7 @@ try {
       continue;
     }
 
-    const migrationPath = join(projectRoot, "drizzle", `${entry.tag}.sql`);
+    const migrationPath = join(migrationsDirectory, `${entry.tag}.sql`);
     const migrationSql = readFileSync(migrationPath, "utf8");
     const migrationHash = createHash("sha256").update(migrationSql).digest("hex");
     const transactionPath = join(temporaryDirectory, `${entry.tag}.sql`);
