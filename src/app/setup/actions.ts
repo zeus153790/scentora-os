@@ -5,6 +5,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import type { InitialOwnerSetupState } from "@/app/setup/action-state";
 import { parseApplicationBootstrapEnvironment } from "@/lib/env/local-application";
 import { requireAuthenticatedActor } from "@/modules/access/server/require-actor";
 import {
@@ -23,13 +24,6 @@ const initialOwnerSetupSchema = z.object({
     .max(64),
   ownerDisplayName: z.string().trim().min(1).max(160),
 });
-
-export interface InitialOwnerSetupState {
-  readonly message?: string;
-  readonly status: "error" | "idle" | "success";
-}
-
-export const initialOwnerSetupState: InitialOwnerSetupState = { status: "idle" };
 
 export async function setupInitialOwnerAction(
   _previous: InitialOwnerSetupState,

@@ -3,18 +3,20 @@
 import { useActionState } from "react";
 
 import {
+  initialCatalogueActionState,
+  type CatalogueActionState,
+} from "@/app/app/catalogue/action-state";
+import {
   archiveCatalogueRecordAction,
   createBrandAction,
   createCategoryAction,
   createFragranceAction,
   createPriceAction,
   createVariantAction,
-  initialCatalogueActionState,
   updateBrandAction,
   updateCategoryAction,
   updateFragranceAction,
   updateVariantAction,
-  type CatalogueActionState,
 } from "@/app/app/catalogue/actions";
 import type {
   CatalogListItem,

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import type { CatalogueActionState } from "@/app/app/catalogue/action-state";
 import { AuthorizationError } from "@/modules/access/domain/authorization";
 import { requireAuthenticatedActor } from "@/modules/access/server/require-actor";
 import {
@@ -15,13 +16,6 @@ import {
   type CatalogCommandContext,
 } from "@/modules/catalog/application/catalog-service";
 import { createCatalogCommandRepository } from "@/modules/catalog/infrastructure/database/catalog-repository";
-
-export interface CatalogueActionState {
-  readonly message?: string;
-  readonly status: "error" | "idle" | "success";
-}
-
-export const initialCatalogueActionState: CatalogueActionState = { status: "idle" };
 
 export async function createBrandAction(
   _previous: CatalogueActionState,

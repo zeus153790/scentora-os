@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 
-import { initialOwnerSetupState, setupInitialOwnerAction } from "@/app/setup/actions";
+import { initialOwnerSetupState } from "@/app/setup/action-state";
+import { setupInitialOwnerAction } from "@/app/setup/actions";
 
 export function InitialOwnerSetup() {
   const [state, action, pending] = useActionState(setupInitialOwnerAction, initialOwnerSetupState);
