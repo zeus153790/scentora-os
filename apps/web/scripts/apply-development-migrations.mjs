@@ -2,12 +2,14 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const developmentProjectRef = "gmgvcugigtvvbtjserzq";
 const requiredConfirmation = "--confirm-scentora-os-dev";
-const projectRoot = process.cwd();
-const migrationsDirectory = join(projectRoot, "database", "migrations");
+const applicationRoot = fileURLToPath(new URL("..", import.meta.url));
+const repositoryRoot = resolve(applicationRoot, "../..");
+const migrationsDirectory = join(repositoryRoot, "supabase", "migrations");
 
 if (!process.argv.includes(requiredConfirmation)) {
   throw new Error(
@@ -16,7 +18,7 @@ if (!process.argv.includes(requiredConfirmation)) {
 }
 
 const linkedProjectRef = readFileSync(
-  join(projectRoot, "supabase", ".temp", "project-ref"),
+  join(repositoryRoot, "supabase", ".temp", "project-ref"),
   "utf8",
 ).trim();
 
@@ -67,7 +69,7 @@ process.stdout.write("Development migrations applied to scentora-os-dev.\n");
 
 function runSupabaseQuery(argumentsList) {
   execFileSync("supabase", argumentsList, {
-    cwd: projectRoot,
+    cwd: repositoryRoot,
     env: process.env,
     stdio: "inherit",
   });
@@ -116,7 +118,7 @@ function readRemoteJson(query) {
     "supabase",
     ["db", "query", `--remote=${developmentProjectRef}`, "--read-only", "--output", "json", query],
     {
-      cwd: projectRoot,
+      cwd: repositoryRoot,
       encoding: "utf8",
       env: process.env,
     },

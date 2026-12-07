@@ -2,13 +2,15 @@ import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const developmentProjectRef = "gmgvcugigtvvbtjserzq";
 const expectedVercelProjectId = "prj_fgcFhL2haFlVnRWN00K9GS4S4Jvs";
 const requiredConfirmation = "--confirm-scentora-os-dev";
-const projectRoot = process.cwd();
-const environmentPath = join(projectRoot, ".env.development.local");
+const applicationRoot = fileURLToPath(new URL("..", import.meta.url));
+const repositoryRoot = resolve(applicationRoot, "../..");
+const environmentPath = join(applicationRoot, ".env.development.local");
 
 if (!process.argv.includes(requiredConfirmation)) {
   throw new Error(
@@ -23,7 +25,7 @@ assertDevelopmentFoundation();
 const poolerHost = readPoolerHost();
 const publishableKey = readDevelopmentPublishableKey();
 const certificate = readFileSync(
-  join(projectRoot, "poc", "o013-database-security", "certs", "supabase-ca.crt"),
+  join(repositoryRoot, "verification", "o013-database-security", "certs", "supabase-ca.crt"),
   "utf8",
 ).trim();
 
@@ -58,7 +60,7 @@ process.stdout.write(
 );
 
 function assertSupabaseTarget() {
-  const projectRefPath = join(projectRoot, "supabase", ".temp", "project-ref");
+  const projectRefPath = join(repositoryRoot, "supabase", ".temp", "project-ref");
   const linkedProjectRef = existsSync(projectRefPath)
     ? readFileSync(projectRefPath, "utf8").trim()
     : undefined;
@@ -69,7 +71,7 @@ function assertSupabaseTarget() {
 }
 
 function assertVercelTarget() {
-  const repositoryMetadataPath = join(projectRoot, ".vercel", "repo.json");
+  const repositoryMetadataPath = join(applicationRoot, ".vercel", "repo.json");
 
   if (!existsSync(repositoryMetadataPath)) {
     throw new Error(
@@ -121,7 +123,7 @@ function assertDevelopmentFoundation() {
 }
 
 function readPoolerHost() {
-  const poolerMetadataPath = join(projectRoot, "supabase", ".temp", "pooler-url");
+  const poolerMetadataPath = join(repositoryRoot, "supabase", ".temp", "pooler-url");
 
   if (!existsSync(poolerMetadataPath)) {
     throw new Error(
@@ -401,7 +403,7 @@ function parseFirstJsonValue(output) {
 function run(command, argumentsList, input) {
   try {
     return execFileSync(command, argumentsList, {
-      cwd: projectRoot,
+      cwd: command === "vercel" ? applicationRoot : repositoryRoot,
       encoding: "utf8",
       env: process.env,
       input,

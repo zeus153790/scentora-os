@@ -30,13 +30,14 @@ The `app` schema must not be added to Supabase's exposed Data API schemas merely
 
 ## Local validation
 
-`npm run test:database` creates a new PostgreSQL cluster under the operating system temporary directory, creates a minimal local `auth.users`/`auth.uid()` fixture, applies the Drizzle migrations, runs the access integration suite, stops PostgreSQL, and removes the temporary directory. It never reads a Supabase URL or database password and never reaches a remote database.
+From `apps/web`, `npm run test:database` creates a new PostgreSQL cluster under the operating system temporary directory, creates a minimal local `auth.users`/`auth.uid()` fixture, applies the Drizzle migrations from `supabase/migrations`, runs the access integration suite, stops PostgreSQL, and removes the temporary directory. It never reads a Supabase URL or database password and never reaches a remote database.
 
 The tested controls include tenant A/B read isolation, denied writes, anonymous denial, revoked membership denial, denied role-administration access, composite tenant foreign keys, last-Owner protection, append-only audit history, and transaction rollback. Catalogue-specific local coverage proves launch decant-size rejection, organization-aware brand/fragrance/variant relationships, tenant-local SKU uniqueness, archival history retention, default-deny authenticated access, and one transaction containing catalogue command persistence plus its audit events. The local runtime suite additionally proves no direct login access to `app` tables, no `PUBLIC` access to security-definer helpers, runtime RLS isolation, and cleared actor/organization context after transaction reuse.
 
 ## Commands
 
 ```bash
+cd apps/web
 npm install
 npm run check
 npm run build
@@ -49,21 +50,21 @@ The browser workflow requires a new isolated Supabase Auth project and a loopbac
 
 1. In a new isolated Supabase project, create the intended initial Owner as a confirmed staff user through the dashboard. Keep public signup disabled; no application signup flow is provided.
 2. Place only that new project's URL and publishable key in the local process environment as `SCENTORA_LOCAL_SUPABASE_URL` and `SCENTORA_LOCAL_SUPABASE_PUBLISHABLE_KEY`.
-3. Run `npm run app:local:setup -- --confirm-local-only`. The script accepts only a new `https://<ref>.supabase.co` URL, explicitly rejects the known development/PoC refs, creates `scentora_app_local` on loopback, runs the local fixture/migrations, provisions the restricted login password, and writes ignored `.env.local` without printing secrets.
-4. Run `npm run dev`, sign in using the authenticated staff account, then open `/setup` once to create the initial organization and Owner. The setup code is read locally from `.env.local`; it is never committed or stored in the database.
+3. From `apps/web`, run `npm run app:local:setup -- --confirm-local-only`. The script accepts only a new `https://<ref>.supabase.co` URL, explicitly rejects the known development/PoC refs, creates `scentora_app_local` on loopback, runs the local fixture/migrations, provisions the restricted login password, and writes ignored `apps/web/.env.local` without printing secrets.
+4. From `apps/web`, run `npm run dev`, sign in using the authenticated staff account, then open `/setup` once to create the initial organization and Owner. The setup code is read locally from `apps/web/.env.local`; it is never committed or stored in the database.
 
 The setup script is deliberately opt-in and cannot target a remote PostgreSQL host. It does not create Supabase users, change Auth settings, deploy, or touch Vercel.
 
 Generate a new migration after an approved schema change. This command needs a syntactically valid `DATABASE_URL` but does not apply a migration:
 
 ```bash
-DATABASE_URL='postgresql://local-user@127.0.0.1:5432/scentora_local' npm run db:generate
+cd apps/web && DATABASE_URL='postgresql://local-user@127.0.0.1:5432/scentora_local' npm run db:generate
 ```
 
 Apply migrations only to an explicitly approved local or isolated non-production target:
 
 ```bash
-DATABASE_URL='postgresql://local-user@127.0.0.1:5432/scentora_local' npm run db:migrate
+cd apps/web && DATABASE_URL='postgresql://local-user@127.0.0.1:5432/scentora_local' npm run db:migrate
 ```
 
 Never point the migration command at production. Do not modify `scentora-os-dev` without explicit Owner approval.
