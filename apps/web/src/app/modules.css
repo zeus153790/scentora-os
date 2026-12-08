@@ -660,55 +660,269 @@
   }
 }
 
-/* POS layout override after base POS styles */
+/* -------------------------------------------------------------------------- */
+/* Final responsive shell/POS fix                                             */
+/* Fixes compact browser width where sidebar icons collapse but column stays wide */
+/* -------------------------------------------------------------------------- */
 
-.pos-workspace {
-  max-width: none;
+/* Default desktop */
+.scentora-shell {
+  grid-template-columns: 18rem minmax(0, 1fr);
 }
 
-.pos-grid {
-  grid-template-columns: minmax(13rem, 15rem) minmax(28rem, 1fr) minmax(22rem, 26rem);
-  gap: 1.25rem;
+/* If the React collapsed class is active, force the actual grid column to shrink */
+.scentora-shell.scentora-shell-collapsed {
+  grid-template-columns: 5.75rem minmax(0, 1fr) !important;
 }
 
-.scentora-shell-collapsed .pos-grid {
-  grid-template-columns: minmax(13rem, 15rem) minmax(30rem, 1fr) minmax(22rem, 26rem);
+/* Laptop / minimized Safari windows:
+   Even if the shell class is not present, the sidebar must become a real compact column. */
+@media (max-width: 1540px) and (min-width: 861px) {
+  .scentora-shell {
+    grid-template-columns: 5.75rem minmax(0, 1fr) !important;
+  }
+
+  .scentora-sidebar {
+    width: auto !important;
+    padding-inline: 0.75rem !important;
+  }
+
+  .scentora-sidebar-top {
+    display: grid !important;
+    justify-items: center !important;
+    gap: 0.6rem !important;
+  }
+
+  .scentora-wordmark {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    place-items: center !important;
+    border: 1px solid rgb(255 255 255 / 0.14) !important;
+    border-radius: 0.8rem !important;
+    background: rgb(255 255 255 / 0.035) !important;
+  }
+
+  .scentora-wordmark-main {
+    width: auto !important;
+    max-width: 2.35rem !important;
+    overflow: hidden !important;
+    font-size: 0.9rem !important;
+    letter-spacing: -0.04em !important;
+    white-space: nowrap !important;
+  }
+
+  .scentora-wordmark-sub,
+  .scentora-nav-group p,
+  .scentora-navigation a strong,
+  .scentora-sidebar-profile span:last-child,
+  .scentora-mini-status div {
+    display: none !important;
+  }
+
+  .scentora-collapse-button {
+    position: absolute !important;
+    top: 4.85rem !important;
+    right: -0.85rem !important;
+    z-index: 4 !important;
+    width: 1.85rem !important;
+    min-width: 1.85rem !important;
+    height: 1.85rem !important;
+    border-radius: 999px !important;
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.32) !important;
+  }
+
+  .scentora-navigation {
+    align-content: start !important;
+    gap: 0.8rem !important;
+    padding-top: 2.2rem !important;
+  }
+
+  .scentora-nav-group {
+    gap: 0.65rem !important;
+  }
+
+  .scentora-navigation a {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    min-height: 3.25rem !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    border-radius: 0.75rem !important;
+  }
+
+  .scentora-navigation a span {
+    width: 2.1rem !important;
+    height: 2.1rem !important;
+    font-size: 0.86rem !important;
+  }
+
+  .scentora-navigation a[aria-current="page"]::before {
+    left: -0.75rem !important;
+    height: 2rem !important;
+  }
+
+  .scentora-sidebar-footer {
+    align-items: center !important;
+  }
+
+  .scentora-mini-status {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  .scentora-mini-status > span {
+    margin: 0 !important;
+  }
+
+  .scentora-sidebar-profile {
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  .scentora-avatar {
+    width: 2.65rem !important;
+    height: 2.65rem !important;
+  }
 }
 
-.pos-products {
-  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+/* Topbar cleanup for minimized desktop widths */
+@media (max-width: 1540px) and (min-width: 861px) {
+  .scentora-main-column {
+    min-width: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  .scentora-topbar {
+    gap: 1rem !important;
+    padding-inline: 1.25rem !important;
+  }
+
+  .scentora-title-block {
+    min-width: 12rem !important;
+  }
+
+  .scentora-topbar-actions {
+    min-width: 0 !important;
+    gap: 0.5rem !important;
+  }
+
+  .scentora-global-search {
+    width: clamp(15rem, 24vw, 24rem) !important;
+    min-width: 13rem !important;
+  }
+
+  .preference-control {
+    display: none !important;
+  }
+
+  .scentora-profile-button {
+    padding-right: 0.25rem !important;
+  }
+
+  .scentora-profile-button span:last-child {
+    display: none !important;
+  }
 }
 
-.pos-product-card {
-  min-height: 12.25rem;
-}
+/* POS must adapt before the page feels squeezed */
+@media (max-width: 1540px) and (min-width: 1181px) {
+  .pos-workspace {
+    max-width: none !important;
+  }
 
-.pos-product-card h3,
-.pos-product-card .record-id,
-.pos-product-card p {
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 1440px) {
   .pos-grid,
   .scentora-shell-collapsed .pos-grid {
-    grid-template-columns: 13rem minmax(24rem, 1fr) minmax(20rem, 23rem);
-    gap: 1rem;
+    grid-template-columns: 13rem minmax(23rem, 1fr) minmax(20rem, 23rem) !important;
+    gap: 1rem !important;
   }
 
   .pos-products {
-    grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr)) !important;
+  }
+
+  .pos-product-card {
+    grid-template-columns: 4.2rem minmax(0, 1fr) !important;
+    min-height: auto !important;
+    padding: 0.8rem !important;
+  }
+
+  .product-image-placeholder {
+    width: 4.2rem !important;
+    height: 5.1rem !important;
+  }
+
+  .pos-product-card h3 {
+    font-size: 0.96rem !important;
+  }
+
+  .pos-product-card p {
+    min-height: 2.25rem !important;
+    font-size: 0.76rem !important;
+  }
+
+  .pos-product-card > button {
+    min-height: 2.65rem !important;
+  }
+
+  .cart-lines {
+    max-height: 17rem !important;
   }
 }
 
-@media (max-width: 1180px) {
+/* Medium desktop / narrow laptop:
+   Make search/category full width, then products + cart below.
+   This prevents the three columns from becoming cramped. */
+@media (max-width: 1180px) and (min-width: 861px) {
   .pos-grid,
   .scentora-shell-collapsed .pos-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem);
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem) !important;
+    gap: 1rem !important;
   }
 
   .pos-left-panel {
-    position: static;
-    grid-column: 1 / -1;
+    position: static !important;
+    grid-column: 1 / -1 !important;
+    display: grid !important;
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr) !important;
+    align-items: start !important;
+  }
+
+  .pos-left-panel .table-search {
+    align-self: start !important;
+  }
+
+  .pos-category-list {
+    display: flex !important;
+    overflow-x: auto !important;
+    gap: 0.45rem !important;
+    padding-bottom: 0.15rem !important;
+    scrollbar-width: none !important;
+  }
+
+  .pos-category-list::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .pos-category-list button {
+    width: auto !important;
+    min-width: max-content !important;
+    flex: 0 0 auto !important;
+  }
+
+  .pos-category-list button::after {
+    display: none !important;
+  }
+
+  .pos-products {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)) !important;
+  }
+
+  .pos-cart {
+    position: sticky !important;
+    top: 5.75rem !important;
   }
 }
