@@ -1,194 +1,225 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
-import type { ModulePageDefinition, StatusTone } from "@/lib/demo/operations-data";
+interface ModuleWorkspaceProps {
+  readonly title: string;
+  readonly description: string;
+  readonly moduleKey?: string;
+}
 
-export function ModuleWorkspace({ page }: Readonly<{ page: ModulePageDefinition }>) {
-  const [activeTab, setActiveTab] = useState(page.tabs[0] ?? "Overview");
-  const [query, setQuery] = useState("");
+const dateFilters = [
+  "Today",
+  "Yesterday",
+  "Last 7 days",
+  "Last 30 days",
+  "This month",
+  "Previous month",
+] as const;
 
-  const filteredRecords = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
+const kpis = [
+  {
+    label: "Total Revenue",
+    value: "MMK 12,450,000",
+    trend: "+8.2%",
+    up: true,
+    note: "vs previous period",
+  },
+  {
+    label: "Gross Profit",
+    value: "MMK 5,200,000",
+    trend: "+4.1%",
+    up: true,
+    note: "demo calculation",
+  },
+  {
+    label: "Total Orders",
+    value: "1,180",
+    trend: "+3.6%",
+    up: true,
+    note: "across all channels",
+  },
+  {
+    label: "Avg Order Value",
+    value: "MMK 10,550",
+    trend: "-1.2%",
+    up: false,
+    note: "vs previous period",
+  },
+] as const;
 
-    if (!normalized) return page.records;
+const chartBars = [42, 55, 48, 63, 58, 71, 66, 80, 74, 88, 82, 95] as const;
 
-    return page.records.filter((record) =>
-      [record.id, record.title, record.subtitle, record.status, ...record.metadata]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalized),
-    );
-  }, [page.records, query]);
+const inventoryAlerts = [
+  { name: "Amber Oak", size: "2 ml decant", left: "5 left", level: "danger" },
+  { name: "Citrus Noir", size: "5 ml decant", left: "8 left", level: "warning" },
+  { name: "Majestic Oud", size: "10 ml decant", left: "3 left", level: "danger" },
+  { name: "Velvet Rose", size: "30 ml retail", left: "6 left", level: "warning" },
+] as const;
+
+const recentOrders = [
+  { id: "#11234", customer: "Aung K.", total: "MMK 48,000", status: "Shipped", level: "info" },
+  { id: "#11233", customer: "Su Myat", total: "MMK 22,500", status: "Processing", level: "warning" },
+  { id: "#11232", customer: "Kyaw Z.", total: "MMK 96,000", status: "Delivered", level: "success" },
+  { id: "#11231", customer: "Nilar W.", total: "MMK 15,000", status: "Pending", level: "neutral" },
+] as const;
+
+export function ModuleWorkspace({ title, description }: Readonly<ModuleWorkspaceProps>) {
+  const [activeFilter, setActiveFilter] = useState<string>("Last 7 days");
 
   return (
-    <section className="erp-workspace">
+    <div className="erp-workspace">
       <header className="erp-hero">
         <div>
-          <span className="status-pill status-pill-gold">{page.eyebrow}</span>
-          <h2>{page.title}</h2>
-          <p>{page.description}</p>
+          <span className="status-badge status-badge-gold">Demo workspace</span>
+          <h2>{title}</h2>
+          <p>{description}</p>
         </div>
 
         <div className="erp-hero-actions">
-          <button className="button button-primary" type="button">
-            {page.primaryAction}
-          </button>
           <button className="button button-secondary" type="button">
-            {page.secondaryAction}
+            Export
+          </button>
+          <button className="button button-primary" type="button">
+            New record
           </button>
         </div>
       </header>
 
-      <aside className="erp-notice">
-        <strong>Protected preview</strong>
-        <p>{page.notice}</p>
-      </aside>
+      <div className="erp-notice erp-notice-warning">
+        <strong>Preview data · Not financial records</strong>
+        <p>
+          Figures on this page are demo values for layout review only. They are never a substitute
+          for verified business or financial records.
+        </p>
+      </div>
 
-      <nav className="erp-tabs" aria-label={`${page.title} sections`}>
-        {page.tabs.map((tab) => (
-          <button
-            aria-current={activeTab === tab ? "page" : undefined}
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            type="button"
-          >
-            {tab}
-          </button>
-        ))}
-      </nav>
+      <div className="erp-toolbar">
+        <div className="erp-tabs" role="tablist" aria-label="Date range">
+          {dateFilters.map((filter) => (
+            <button
+              key={filter}
+              type="button"
+              aria-current={activeFilter === filter ? "true" : undefined}
+              onClick={() => setActiveFilter(filter)}
+            >
+              {filter}
+            </button>
+          ))}
+        </div>
 
-      <section className="kpi-grid" aria-label="Key metrics">
-        {page.metrics.map((metric) => (
-          <article className="kpi-card" key={metric.label}>
-            <div>
-              <span>{metric.label}</span>
-              <strong>{metric.value}</strong>
+        <button className="button button-secondary button-sm" type="button">
+          Custom range
+        </button>
+      </div>
+
+      <div className="kpi-grid">
+        {kpis.map((kpi) => (
+          <article className="kpi-card" key={kpi.label}>
+            <div className="kpi-card-head">
+              <span>{kpi.label}</span>
+              <span className="demo-tag">Demo</span>
             </div>
-            <p>{metric.helper}</p>
-            {metric.trend ? <Badge tone={metric.tone ?? "neutral"}>{metric.trend}</Badge> : null}
+
+            <strong>{kpi.value}</strong>
+
+            <div className="kpi-card-foot">
+              <span className={kpi.up ? "kpi-trend-up" : "kpi-trend-down"}>
+                {kpi.up ? "▲" : "▼"} {kpi.trend}
+              </span>
+              <span>{kpi.note}</span>
+            </div>
           </article>
         ))}
-      </section>
+      </div>
 
-      <section className="erp-two-column">
-        <article className="panel panel-large">
+      <div className="erp-two-column">
+        <section className="panel panel-large">
           <div className="panel-header">
             <div>
-              <p className="eyebrow">{activeTab}</p>
-              <h3>{page.title} records</h3>
+              <h3>Revenue performance</h3>
+              <p>MMK · {activeFilter.toLowerCase()} · demo trend</p>
             </div>
-            <label className="table-search">
-              <span className="sr-only">Search records</span>
-              <input
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search records…"
-                type="search"
-                value={query}
-              />
-            </label>
+            <span className="status-badge status-badge-gold">Demo</span>
+          </div>
+
+          <div className="demo-chart" role="img" aria-label="Demo revenue trend chart">
+            {chartBars.map((height, index) => (
+              <span key={`${height}-${index}`} style={{ height: `${height}%` }} />
+            ))}
+          </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-header">
+            <h3>Inventory alerts</h3>
+            <span className="status-badge status-badge-neutral">{inventoryAlerts.length}</span>
           </div>
 
           <div className="data-list">
-            {filteredRecords.length > 0 ? (
-              filteredRecords.map((record) => (
-                <article className="data-row" key={record.id}>
-                  <div>
-                    <span className="record-id">{record.id}</span>
-                    <h4>{record.title}</h4>
-                    <p>{record.subtitle}</p>
-                    <div className="metadata-row">
-                      {record.metadata.map((item) => (
-                        <span key={item}>{item}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="data-row-side">
-                    {record.amount ? <strong>{record.amount}</strong> : null}
-                    <Badge tone={record.tone}>{record.status}</Badge>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <div className="empty-state">
-                <h3>No matching records</h3>
-                <p>Adjust your search or switch section tabs.</p>
-              </div>
-            )}
-          </div>
-        </article>
-
-        <aside className="panel">
-          <div className="panel-header">
-            <div>
-              <p className="eyebrow">Workflow</p>
-              <h3>Operational rules</h3>
-            </div>
-          </div>
-
-          <div className="timeline">
-            {page.workflow.map((step, index) => (
-              <article className="timeline-item" key={step.title}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
+            {inventoryAlerts.map((item) => (
+              <div className="data-row" key={`${item.name}-${item.size}`}>
                 <div>
-                  <h4>{step.title}</h4>
-                  <p>{step.body}</p>
-                  <Badge tone="info">{step.status}</Badge>
+                  <h4>{item.name}</h4>
+                  <p>{item.size}</p>
                 </div>
-              </article>
+
+                <div className="data-row-side">
+                  <span className={`status-badge status-badge-${item.level}`}>Low stock</span>
+                  <strong>{item.left}</strong>
+                </div>
+              </div>
             ))}
           </div>
-        </aside>
-      </section>
+        </section>
+      </div>
 
-      <section className="erp-chart-grid">
-        <article className="panel">
-          <div className="panel-header">
-            <div>
-              <p className="eyebrow">Performance</p>
-              <h3>Trend preview</h3>
-            </div>
+      <section className="panel">
+        <div className="panel-header">
+          <div>
+            <h3>Recent orders</h3>
+            <p>Latest activity · demo records</p>
           </div>
-          <DemoBars />
-        </article>
 
-        <article className="panel">
-          <div className="panel-header">
-            <div>
-              <p className="eyebrow">Safeguards</p>
-              <h3>Integration boundaries</h3>
-            </div>
-          </div>
-          <ul className="safeguard-list">
-            {page.safeguards.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </article>
+          <label className="table-search">
+            <span aria-hidden="true">⌕</span>
+            <span className="sr-only">Search orders</span>
+            <input placeholder="Search orders…" type="search" />
+          </label>
+        </div>
+
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th className="num">Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {recentOrders.map((order) => (
+                <tr key={order.id}>
+                  <td>
+                    <span className="record-id">{order.id}</span>
+                  </td>
+                  <td>{order.customer}</td>
+                  <td className="num">{order.total}</td>
+                  <td>
+                    <span className={`status-badge status-badge-${order.level}`}>
+                      {order.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
-    </section>
-  );
-}
-
-function Badge({
-  children,
-  tone,
-}: Readonly<{
-  children: React.ReactNode;
-  tone: StatusTone;
-}>) {
-  return <span className={`status-badge status-badge-${tone}`}>{children}</span>;
-}
-
-function DemoBars() {
-  const bars = [42, 64, 38, 72, 58, 86, 61, 78, 52, 90, 69, 74];
-
-  return (
-    <div className="demo-chart" aria-label="Demo chart">
-      {bars.map((height, index) => (
-        <span key={`${height}-${index}`} style={{ height: `${height}%` }} />
-      ))}
     </div>
   );
 }
+
+export default ModuleWorkspace;
