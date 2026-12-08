@@ -926,3 +926,64 @@
     top: 5.75rem !important;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* DEFINITIVE collapsed-column fix                                            */
+/* The sidebar width was shrinking but the grid TRACK stayed 18rem,           */
+/* leaving a blank strip. Shrink the actual grid column.                      */
+/* -------------------------------------------------------------------------- */
+
+/* Whenever the sidebar is in its icon-only state, the grid column must match it. */
+.scentora-shell:has(.scentora-sidebar-collapsed) {
+  grid-template-columns: 5.25rem minmax(0, 1fr) !important;
+}
+
+/* Same for the React collapsed class, in case :has() is unsupported. */
+.scentora-shell.scentora-shell-collapsed {
+  grid-template-columns: 5.25rem minmax(0, 1fr) !important;
+}
+
+/* At narrow desktop widths the auto-collapse media query shrinks the sidebar,
+   so the grid column must shrink there too. */
+@media (max-width: 1540px) and (min-width: 861px) {
+  .scentora-shell {
+    grid-template-columns: 5.25rem minmax(0, 1fr) !important;
+  }
+}
+
+/* Pin the sidebar to the full column width and remove the leftover gap. */
+.scentora-sidebar-collapsed,
+.scentora-shell-collapsed .scentora-sidebar,
+.scentora-shell:has(.scentora-sidebar-collapsed) .scentora-sidebar {
+  width: 5.25rem !important;
+  min-width: 5.25rem !important;
+  padding-inline: 0.55rem !important;
+}
+
+/* Center the icon rail contents so nothing hugs the far-left edge. */
+.scentora-sidebar-collapsed .scentora-sidebar-top,
+.scentora-sidebar-collapsed .scentora-navigation,
+.scentora-sidebar-collapsed .scentora-nav-group,
+.scentora-sidebar-collapsed .scentora-sidebar-footer {
+  justify-items: center !important;
+  align-items: center !important;
+}
+
+.scentora-sidebar-collapsed .scentora-nav-group {
+  display: grid !important;
+  width: 100% !important;
+}
+
+.scentora-sidebar-collapsed .scentora-navigation a {
+  width: 3rem !important;
+  min-width: 3rem !important;
+  height: 3rem !important;
+  min-height: 3rem !important;
+  margin-inline: auto !important;
+}
+
+/* Make sure the content column truly starts right after the icon rail. */
+.scentora-main-column {
+  min-width: 0 !important;
+  overflow-x: clip !important;
+}
