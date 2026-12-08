@@ -1613,3 +1613,347 @@ h4 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Layout polish patch: shell, topbar, POS spacing                             */
+/* -------------------------------------------------------------------------- */
+
+.scentora-shell {
+  grid-template-columns: 18rem minmax(0, 1fr);
+  transition: grid-template-columns 180ms ease;
+}
+
+.scentora-shell-collapsed {
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+}
+
+.scentora-shell-collapsed .scentora-sidebar {
+  width: auto;
+}
+
+.scentora-sidebar-collapsed {
+  width: auto;
+  padding-inline: 0.75rem;
+}
+
+.scentora-sidebar-collapsed .scentora-sidebar-top {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.scentora-sidebar-collapsed .scentora-wordmark {
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.8rem;
+  background: rgb(255 255 255 / 0.035);
+}
+
+.scentora-sidebar-collapsed .scentora-wordmark-main {
+  width: auto;
+  overflow: visible;
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+}
+
+.scentora-sidebar-collapsed .scentora-wordmark-sub {
+  display: none;
+}
+
+.scentora-sidebar-collapsed .scentora-collapse-button {
+  position: absolute;
+  top: 4.85rem;
+  right: -0.85rem;
+  z-index: 4;
+  width: 1.85rem;
+  min-width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.32);
+}
+
+.scentora-sidebar-collapsed .scentora-navigation {
+  align-content: start;
+  gap: 0.8rem;
+  padding-top: 2.2rem;
+}
+
+.scentora-sidebar-collapsed .scentora-nav-group {
+  gap: 0.65rem;
+}
+
+.scentora-sidebar-collapsed .scentora-navigation a {
+  width: 3.25rem;
+  height: 3.25rem;
+  min-height: 3.25rem;
+  justify-content: center;
+  padding: 0;
+  border-radius: 0.75rem;
+}
+
+.scentora-sidebar-collapsed .scentora-navigation a span {
+  width: 2.1rem;
+  height: 2.1rem;
+  font-size: 0.86rem;
+}
+
+.scentora-sidebar-collapsed .scentora-navigation a[aria-current="page"]::before {
+  left: -0.75rem;
+  height: 2rem;
+}
+
+.scentora-sidebar-collapsed .scentora-sidebar-footer {
+  align-items: center;
+}
+
+.scentora-sidebar-collapsed .scentora-mini-status {
+  width: 3.25rem;
+  height: 3.25rem;
+  justify-content: center;
+  padding: 0;
+}
+
+.scentora-sidebar-collapsed .scentora-mini-status > span {
+  margin: 0;
+}
+
+.scentora-sidebar-collapsed .scentora-sidebar-profile {
+  width: 3.25rem;
+  height: 3.25rem;
+  justify-content: center;
+  padding: 0;
+}
+
+.scentora-sidebar-collapsed .scentora-avatar {
+  width: 2.65rem;
+  height: 2.65rem;
+}
+
+/* Header optimization */
+
+.scentora-main-column {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.scentora-topbar {
+  min-width: 0;
+}
+
+.scentora-title-block {
+  flex: 1 1 auto;
+  min-width: 13rem;
+}
+
+.scentora-topbar-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.scentora-global-search {
+  width: clamp(18rem, 28vw, 30rem);
+  min-width: 14rem;
+}
+
+.scentora-profile-button {
+  flex: 0 0 auto;
+}
+
+/* Better desktop/laptop breakpoints */
+
+@media (max-width: 1500px) {
+  .scentora-shell:not(.scentora-shell-collapsed) {
+    grid-template-columns: 16.5rem minmax(0, 1fr);
+  }
+
+  .scentora-global-search {
+    width: clamp(16rem, 24vw, 24rem);
+  }
+
+  .preference-control select {
+    min-width: 5.8rem;
+  }
+}
+
+@media (max-width: 1280px) {
+  .scentora-shell:not(.scentora-shell-collapsed) {
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+  }
+
+  .scentora-shell:not(.scentora-shell-collapsed) .scentora-sidebar {
+    padding-inline: 0.75rem;
+  }
+
+  .scentora-shell:not(.scentora-shell-collapsed) .scentora-wordmark-main {
+    width: 2.5rem;
+    overflow: hidden;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+  }
+
+  .scentora-shell:not(.scentora-shell-collapsed) .scentora-wordmark-sub,
+  .scentora-shell:not(.scentora-shell-collapsed) .scentora-nav-group p,
+  .scentora-shell:not(.scentora-shell-collapsed) .scentora-navigation a strong,
+  .scentora-shell:not(.scentora-shell-collapsed) .scentora-sidebar-profile span:last-child,
+  .scentora-shell:not(.scentora-shell-collapsed) .scentora-mini-status div {
+    display: none;
+  }
+
+  .scentora-shell:not(.scentora-shell-collapsed) .scentora-navigation a {
+    justify-content: center;
+  }
+
+  .scentora-topbar {
+    gap: 1rem;
+  }
+
+  .scentora-global-search {
+    width: clamp(14rem, 22vw, 20rem);
+  }
+
+  .scentora-profile-button span:last-child {
+    display: none;
+  }
+
+  .preference-control {
+    display: none;
+  }
+}
+
+/* POS layout refinement */
+
+.pos-workspace {
+  max-width: none;
+}
+
+.pos-grid {
+  grid-template-columns: minmax(13rem, 15rem) minmax(28rem, 1fr) minmax(22rem, 26rem);
+  gap: 1.25rem;
+}
+
+.scentora-shell-collapsed .pos-grid {
+  grid-template-columns: minmax(13rem, 15rem) minmax(30rem, 1fr) minmax(22rem, 26rem);
+}
+
+.pos-left-panel {
+  top: 6.25rem;
+}
+
+.pos-cart {
+  top: 6.25rem;
+}
+
+.pos-products {
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+}
+
+.pos-product-card {
+  min-height: 12.25rem;
+}
+
+.pos-product-card h3,
+.pos-product-card .record-id,
+.pos-product-card p {
+  overflow-wrap: anywhere;
+}
+
+.pos-product-card .record-id {
+  max-width: 100%;
+}
+
+.pos-product-card p {
+  min-height: 2.45rem;
+}
+
+.pos-product-card > button,
+.checkout-form > .button {
+  min-height: 2.85rem;
+}
+
+.pos-left-panel .table-search input {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pos-category-list button {
+  gap: 0.75rem;
+}
+
+.pos-category-list button span,
+.pos-category-list button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keep checkout readable but not oversized */
+
+.checkout-form {
+  gap: 0.85rem;
+}
+
+.order-summary {
+  padding: 0.95rem;
+}
+
+.cart-lines {
+  max-height: 18rem;
+}
+
+/* Laptop POS: avoid horizontal pressure */
+
+@media (max-width: 1440px) {
+  .pos-grid,
+  .scentora-shell-collapsed .pos-grid {
+    grid-template-columns: 13rem minmax(24rem, 1fr) minmax(20rem, 23rem);
+    gap: 1rem;
+  }
+
+  .pos-products {
+    grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+  }
+
+  .pos-product-card {
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    padding: 0.8rem;
+  }
+
+  .product-image-placeholder {
+    width: 4.25rem;
+    height: 5.2rem;
+  }
+}
+
+@media (max-width: 1180px) {
+  .pos-grid,
+  .scentora-shell-collapsed .pos-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem);
+  }
+
+  .pos-left-panel {
+    position: static;
+    grid-column: 1 / -1;
+  }
+
+  .pos-category-list {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+    scrollbar-width: none;
+  }
+
+  .pos-category-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pos-category-list button {
+    width: auto;
+    min-width: max-content;
+    flex: 0 0 auto;
+  }
+
+  .pos-category-list button::after {
+    display: none;
+  }
+}
