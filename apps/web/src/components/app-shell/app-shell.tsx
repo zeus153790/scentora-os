@@ -17,7 +17,6 @@ interface NavigationItem {
   readonly href: string;
   readonly icon: string;
   readonly label: string;
-  readonly shortLabel?: string;
 }
 
 interface NavigationGroup {
@@ -29,10 +28,10 @@ const navigationGroups = [
   {
     label: "Overview",
     items: [
-      { href: "/app", icon: "⌁", label: "Dashboard", shortLabel: "Home" },
+      { href: "/app", icon: "⌁", label: "Dashboard" },
       { href: "/app/catalogue", icon: "◈", label: "Catalogue" },
       { href: "/app/inventory", icon: "▤", label: "Inventory" },
-      { href: "/app/pos", icon: "✦", label: "Point of Sale", shortLabel: "POS" },
+      { href: "/app/pos", icon: "✦", label: "Point of Sale" },
     ],
   },
   {
@@ -78,8 +77,17 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
-  const activeItem = useMemo(() => findActiveNavigationItem(pathname), [pathname]);
-  const activeLabel = activeItem?.label ?? heading ?? "Workspace";
+  const activeLabel = useMemo(() => {
+    for (const group of navigationGroups) {
+      const match = group.items.find((item) =>
+        item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href),
+      );
+
+      if (match) return match.label;
+    }
+
+    return heading ?? "Workspace";
+  }, [pathname, heading]);
 
   return (
     <div className="scentora-shell">
@@ -95,7 +103,7 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
 
           <button
             className="scentora-collapse-button"
-            onClick={() => setCollapsed((current) => !current)}
+            onClick={() => setCollapsed((value) => !value)}
             type="button"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand" : "Collapse"}
@@ -113,7 +121,7 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
             <span aria-hidden="true" />
             <div>
               <strong>Protected workspace</strong>
-              <small>Server-side access remains authoritative</small>
+              <small>Server-side access stays authoritative</small>
             </div>
           </div>
 
@@ -143,36 +151,28 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
           SCENTORA <span>OS</span>
         </Link>
 
-        <button
-          className="scentora-icon-button"
-          type="button"
-          aria-label="Notifications"
-          onClick={() => setNotificationsOpen((current) => !current)}
-        >
+        <button className="icon-button" type="button" aria-label="Notifications">
           ◌
           <span className="scentora-unread-dot" aria-hidden="true" />
         </button>
       </div>
 
       {mobileOpen ? (
-        <div
-          className="scentora-mobile-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile navigation"
-        >
+        <div className="scentora-mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation">
           <button
             className="scentora-mobile-scrim"
             type="button"
             aria-label="Close navigation"
             onClick={() => setMobileOpen(false)}
           />
+
           <div className="scentora-mobile-drawer-panel">
             <div className="scentora-mobile-drawer-header">
               <Link className="scentora-wordmark" href="/app" onClick={() => setMobileOpen(false)}>
                 <span className="scentora-wordmark-main">SCENTORA</span>
                 <span className="scentora-wordmark-sub">OS</span>
               </Link>
+
               <button onClick={() => setMobileOpen(false)} type="button">
                 Close
               </button>
@@ -194,7 +194,7 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
               <span>{activeLabel}</span>
             </div>
 
-            <p className="eyebrow">{eyebrow ?? "Operations workspace"}</p>
+            {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
             <h1>{heading ?? activeLabel}</h1>
           </div>
 
@@ -207,12 +207,12 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
 
             <div className="scentora-popover-anchor">
               <button
-                className="scentora-icon-button"
+                className="icon-button"
                 type="button"
                 aria-label="Notifications"
                 aria-expanded={notificationsOpen}
                 onClick={() => {
-                  setNotificationsOpen((current) => !current);
+                  setNotificationsOpen((value) => !value);
                   setProfileOpen(false);
                 }}
               >
@@ -221,7 +221,7 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
               </button>
 
               {notificationsOpen ? (
-                <div className="scentora-popover scentora-notification-panel">
+                <div className="scentora-popover">
                   <div className="scentora-popover-heading">
                     <strong>Notifications</strong>
                     <small>Preview alerts</small>
@@ -230,18 +230,20 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
                   <div className="scentora-notification-list">
                     <article>
                       <span className="status-badge status-badge-warning">Low stock</span>
-                      <strong>2 ml atomizer bottle is below threshold</strong>
+                      <strong>Amber Oak 2 ml is below threshold</strong>
                       <small>Demo alert · no stock movement created</small>
                     </article>
+
                     <article>
                       <span className="status-badge status-badge-info">Payment</span>
                       <strong>Bank transfer evidence needs verification</strong>
                       <small>Evidence is not proof until verified</small>
                     </article>
+
                     <article>
                       <span className="status-badge status-badge-neutral">System</span>
                       <strong>Catalogue remains backend-protected</strong>
-                      <small>Server actions and RBAC stay authoritative</small>
+                      <small>RBAC and server actions stay authoritative</small>
                     </article>
                   </div>
                 </div>
@@ -257,7 +259,7 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
                 aria-label="Open profile menu"
                 aria-expanded={profileOpen}
                 onClick={() => {
-                  setProfileOpen((current) => !current);
+                  setProfileOpen((value) => !value);
                   setNotificationsOpen(false);
                 }}
               >
@@ -278,7 +280,7 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
                   </div>
 
                   <Link href="/app/settings">Business settings</Link>
-                  <Link href="/app/staff-permissions">Staff & permissions</Link>
+                  <Link href="/app/staff-permissions">Staff &amp; permissions</Link>
                   <Link href="/app/reports">Reports</Link>
                   <button type="button">Sign out preview</button>
                 </div>
@@ -307,7 +309,7 @@ export function AppShell({ children, eyebrow, heading, navigation }: Readonly<Ap
           );
         })}
 
-        <button type="button" onClick={() => setMobileOpen(true)}>
+        <button type="button" onClick={() => setMobileOpen(true)} aria-label="More menu">
           <span aria-hidden="true">⋯</span>
           <strong>More</strong>
         </button>
@@ -330,13 +332,11 @@ function DefaultNavigation({
           <p>{group.label}</p>
 
           {group.items.map((item) => {
-            const active =
-              item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href);
+            const active = item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href);
 
             return (
               <Link
                 aria-current={active ? "page" : undefined}
-                className={active ? "is-active" : undefined}
                 href={item.href}
                 key={item.href}
                 onClick={onNavigate}
@@ -351,16 +351,4 @@ function DefaultNavigation({
       ))}
     </>
   );
-}
-
-function findActiveNavigationItem(pathname: string): NavigationItem | undefined {
-  for (const group of navigationGroups) {
-    const active = group.items.find((item) =>
-      item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href),
-    );
-
-    if (active) return active;
-  }
-
-  return undefined;
 }
