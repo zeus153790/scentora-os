@@ -1,223 +1,212 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+import type { ModulePageDefinition, StatusTone } from "@/lib/demo/operations-data";
 
 interface ModuleWorkspaceProps {
-  readonly title: string;
-  readonly description: string;
-  readonly moduleKey?: string;
+  readonly page: ModulePageDefinition;
 }
-
-const dateFilters = [
-  "Today",
-  "Yesterday",
-  "Last 7 days",
-  "Last 30 days",
-  "This month",
-  "Previous month",
-] as const;
-
-const kpis = [
-  {
-    label: "Total Revenue",
-    value: "MMK 12,450,000",
-    trend: "+8.2%",
-    up: true,
-    note: "vs previous period",
-  },
-  {
-    label: "Gross Profit",
-    value: "MMK 5,200,000",
-    trend: "+4.1%",
-    up: true,
-    note: "demo calculation",
-  },
-  {
-    label: "Total Orders",
-    value: "1,180",
-    trend: "+3.6%",
-    up: true,
-    note: "across all channels",
-  },
-  {
-    label: "Avg Order Value",
-    value: "MMK 10,550",
-    trend: "-1.2%",
-    up: false,
-    note: "vs previous period",
-  },
-] as const;
 
 const chartBars = [42, 55, 48, 63, 58, 71, 66, 80, 74, 88, 82, 95] as const;
 
-const inventoryAlerts = [
-  { name: "Amber Oak", size: "2 ml decant", left: "5 left", level: "danger" },
-  { name: "Citrus Noir", size: "5 ml decant", left: "8 left", level: "warning" },
-  { name: "Majestic Oud", size: "10 ml decant", left: "3 left", level: "danger" },
-  { name: "Velvet Rose", size: "30 ml retail", left: "6 left", level: "warning" },
-] as const;
+function trendClass(tone: StatusTone | undefined): string {
+  if (tone === "success") return "kpi-trend-up";
+  if (tone === "danger") return "kpi-trend-down";
+  return "kpi-trend-neutral";
+}
 
-const recentOrders = [
-  { id: "#11234", customer: "Aung K.", total: "MMK 48,000", status: "Shipped", level: "info" },
-  { id: "#11233", customer: "Su Myat", total: "MMK 22,500", status: "Processing", level: "warning" },
-  { id: "#11232", customer: "Kyaw Z.", total: "MMK 96,000", status: "Delivered", level: "success" },
-  { id: "#11231", customer: "Nilar W.", total: "MMK 15,000", status: "Pending", level: "neutral" },
-] as const;
+export function ModuleWorkspace({ page }: Readonly<ModuleWorkspaceProps>) {
+  const [activeTab, setActiveTab] = useState<string>(page.tabs[0] ?? "Overview");
+  const [query, setQuery] = useState("");
 
-export function ModuleWorkspace({ title, description }: Readonly<ModuleWorkspaceProps>) {
-  const [activeFilter, setActiveFilter] = useState<string>("Last 7 days");
+  const records = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+
+    if (normalized.length === 0) return page.records;
+
+    return page.records.filter((record) =>
+      [record.id, record.title, record.subtitle, record.status, ...record.metadata]
+        .join(" ")
+        .toLowerCase()
+        .includes(normalized),
+    );
+  }, [page.records, query]);
 
   return (
     <div className="erp-workspace">
       <header className="erp-hero">
         <div>
-          <span className="status-badge status-badge-gold">Demo workspace</span>
-          <h2>{title}</h2>
-          <p>{description}</p>
+          <span className="status-badge status-badge-gold">{page.eyebrow}</span>
+          <h2>{page.title}</h2>
+          <p>{page.description}</p>
         </div>
 
         <div className="erp-hero-actions">
           <button className="button button-secondary" type="button">
-            Export
+            {page.secondaryAction}
           </button>
           <button className="button button-primary" type="button">
-            New record
+            {page.primaryAction}
           </button>
         </div>
       </header>
 
       <div className="erp-notice erp-notice-warning">
-        <strong>Preview data · Not financial records</strong>
-        <p>
-          Figures on this page are demo values for layout review only. They are never a substitute
-          for verified business or financial records.
-        </p>
+        <strong>Preview data · Not business records</strong>
+        <p>{page.notice}</p>
       </div>
 
-      <div className="erp-toolbar">
-        <div className="erp-tabs" role="tablist" aria-label="Date range">
-          {dateFilters.map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              aria-current={activeFilter === filter ? "true" : undefined}
-              onClick={() => setActiveFilter(filter)}
-            >
-              {filter}
-            </button>
-          ))}
+      {page.tabs.length > 0 ? (
+        <div className="erp-toolbar">
+          <div className="erp-tabs" role="tablist" aria-label={`${page.title} sections`}>
+            {page.tabs.map((tab) => (
+              <button
+                aria-current={activeTab === tab ? "true" : undefined}
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                role="tab"
+                type="button"
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
         </div>
-
-        <button className="button button-secondary button-sm" type="button">
-          Custom range
-        </button>
-      </div>
+      ) : null}
 
       <div className="kpi-grid">
-        {kpis.map((kpi) => (
-          <article className="kpi-card" key={kpi.label}>
+        {page.metrics.map((metric) => (
+          <article className="kpi-card" key={metric.label}>
             <div className="kpi-card-head">
-              <span>{kpi.label}</span>
+              <span>{metric.label}</span>
               <span className="demo-tag">Demo</span>
             </div>
 
-            <strong>{kpi.value}</strong>
+            <strong>{metric.value}</strong>
 
             <div className="kpi-card-foot">
-              <span className={kpi.up ? "kpi-trend-up" : "kpi-trend-down"}>
-                {kpi.up ? "▲" : "▼"} {kpi.trend}
-              </span>
-              <span>{kpi.note}</span>
+              {metric.trend ? <span className={trendClass(metric.tone)}>{metric.trend}</span> : null}
+              <span>{metric.helper}</span>
             </div>
           </article>
         ))}
       </div>
 
       <div className="erp-two-column">
-        <section className="panel panel-large">
-          <div className="panel-header">
-            <div>
-              <h3>Revenue performance</h3>
-              <p>MMK · {activeFilter.toLowerCase()} · demo trend</p>
-            </div>
-            <span className="status-badge status-badge-gold">Demo</span>
-          </div>
-
-          <div className="demo-chart" role="img" aria-label="Demo revenue trend chart">
-            {chartBars.map((height, index) => (
-              <span key={`${height}-${index}`} style={{ height: `${height}%` }} />
-            ))}
-          </div>
-        </section>
-
         <section className="panel">
           <div className="panel-header">
-            <h3>Inventory alerts</h3>
-            <span className="status-badge status-badge-neutral">{inventoryAlerts.length}</span>
+            <div>
+              <h3>{page.key === "dashboard" ? "Revenue performance" : "Records"}</h3>
+              <p>
+                {activeTab} · demo {page.key === "dashboard" ? "trend" : "records"}
+              </p>
+            </div>
+
+            <label className="table-search">
+              <span aria-hidden="true">⌕</span>
+              <span className="sr-only">Search records</span>
+              <input
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search records…"
+                type="search"
+                value={query}
+              />
+            </label>
           </div>
 
-          <div className="data-list">
-            {inventoryAlerts.map((item) => (
-              <div className="data-row" key={`${item.name}-${item.size}`}>
-                <div>
-                  <h4>{item.name}</h4>
-                  <p>{item.size}</p>
-                </div>
-
-                <div className="data-row-side">
-                  <span className={`status-badge status-badge-${item.level}`}>Low stock</span>
-                  <strong>{item.left}</strong>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <section className="panel">
-        <div className="panel-header">
-          <div>
-            <h3>Recent orders</h3>
-            <p>Latest activity · demo records</p>
-          </div>
-
-          <label className="table-search">
-            <span aria-hidden="true">⌕</span>
-            <span className="sr-only">Search orders</span>
-            <input placeholder="Search orders…" type="search" />
-          </label>
-        </div>
-
-        <div className="data-table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th className="num">Total</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {recentOrders.map((order) => (
-                <tr key={order.id}>
-                  <td>
-                    <span className="record-id">{order.id}</span>
-                  </td>
-                  <td>{order.customer}</td>
-                  <td className="num">{order.total}</td>
-                  <td>
-                    <span className={`status-badge status-badge-${order.level}`}>
-                      {order.status}
-                    </span>
-                  </td>
-                </tr>
+          {page.key === "dashboard" ? (
+            <div className="demo-chart" role="img" aria-label="Demo revenue trend chart">
+              {chartBars.map((height, index) => (
+                <span key={`${height}-${index}`} style={{ height: `${height}%` }} />
               ))}
-            </tbody>
-          </table>
+            </div>
+          ) : null}
+
+          {records.length > 0 ? (
+            <div className="data-table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Record</th>
+                    <th>Details</th>
+                    <th className="num">Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {records.map((record) => (
+                    <tr key={record.id}>
+                      <td>
+                        <span className="record-id">{record.id}</span>
+                      </td>
+                      <td>
+                        <strong className="cell-title">{record.title}</strong>
+                        <small className="cell-subtitle">{record.subtitle}</small>
+                      </td>
+                      <td>
+                        <div className="meta-chips">
+                          {record.metadata.map((item) => (
+                            <span key={item}>{item}</span>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="num">{record.amount ?? "—"}</td>
+                      <td>
+                        <span className={`status-badge status-badge-${record.tone}`}>
+                          {record.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="empty-state">
+              <h3>No matching records</h3>
+              <p>Try a different search term.</p>
+            </div>
+          )}
+        </section>
+
+        <div className="erp-side-stack">
+          <section className="panel">
+            <div className="panel-header">
+              <h3>Workflow</h3>
+              <span className="status-badge status-badge-neutral">{page.workflow.length}</span>
+            </div>
+
+            <div className="timeline">
+              {page.workflow.map((step, index) => (
+                <div className="timeline-item" key={step.title}>
+                  <span aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <h4>{step.title}</h4>
+                    <p>{step.body}</p>
+                    <span className="status-badge status-badge-info">{step.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-header">
+              <h3>Safeguards</h3>
+              <span className="status-badge status-badge-gold">Policy</span>
+            </div>
+
+            <ul className="safeguard-list">
+              {page.safeguards.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
